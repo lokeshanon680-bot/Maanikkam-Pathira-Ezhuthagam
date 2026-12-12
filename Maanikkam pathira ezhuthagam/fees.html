@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="ta">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>கட்டணம் | மாணிக்கம் பத்திர எழுத்தகம்</title>
+<meta name="description" content="முத்திரைத் தாள் மற்றும் பதிவுக் கட்டணக் கணக்கீடு.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Tamil:wght@400;500;600;700&family=Noto+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-page="fees" data-title-ta="கட்டணம் | மாணிக்கம் பத்திர எழுத்தகம்" data-title-en="Fees | Maanikkam Pathira Ezhuthagam">
+<a href="#main" class="skip-link">முதன்மை உள்ளடக்கத்திற்குச் செல்</a>
+<div id="siteTop"></div>
+
+<main id="main">
+<!-- FEES -->
+<section class="section alt" id="fees">
+  <div class="wrap">
+    <div class="sec-head">
+      <h2>கட்டணக் கணக்கீடு</h2>
+      <p>சொத்து மதிப்பு மற்றும் சேவையைத் தேர்ந்தெடுத்து மதிப்பிடப்பட்ட கட்டணத்தை அறியுங்கள்.</p>
+    </div>
+    <div class="fee-wrap">
+      <form class="card form" id="feeForm">
+        <label for="feeService">சேவை</label>
+        <select id="feeService" required></select>
+
+        <label for="feeValue" id="feeValueLabel">சொத்தின் மதிப்பு (₹)</label>
+        <input type="number" id="feeValue" min="0" step="1000" placeholder="எ.கா: 2500000">
+
+        <label for="feeType">கட்டண வகை</label>
+        <select id="feeType">
+          <option value="rural">ஊரகம் (Rural)</option>
+          <option value="urban">நகர்ப்புறம் (Urban)</option>
+        </select>
+
+        <button class="btn btn-primary" type="submit">கணக்கிடு</button>
+      </form>
+
+      <div class="card fee-result" id="feeResult" aria-live="polite">
+        <h3>மதிப்பீடு</h3>
+        <p class="muted">விவரங்களை நிரப்பி “கணக்கிடு” என்பதை அழுத்தவும்.</p>
+      </div>
+    </div>
+    <p class="disclaimer">⚠️ இங்கு காட்டப்படும் கட்டணங்கள் தகவல் நோக்கத்திற்கு மட்டுமே. உண்மையான கட்டணம் சொத்து வகை, மதிப்பு மற்றும் அரசு அறிவிப்புகளின் அடிப்படையில் மாறுபடும். இறுதி தொகையை அலுவலகத்தில் உறுதிப்படுத்தவும்.</p>
+  </div>
+</section>
+</main>
+
+<div id="siteFoot"></div>
+
+<script src="layout.js"></script>
+<script src="i18n.js"></script>
+<script src="script.js"></script>
+</body>
+</html>

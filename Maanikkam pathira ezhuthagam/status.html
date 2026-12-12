@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="ta">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>நிலை அறிதல் | மாணிக்கம் பத்திர எழுத்தகம்</title>
+<meta name="description" content="முன்பதிவு டோக்கன் மூலம் நிலையை அறியுங்கள்.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Tamil:wght@400;500;600;700&family=Noto+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-page="status" data-title-ta="நிலை அறிதல் | மாணிக்கம் பத்திர எழுத்தகம்" data-title-en="Check Status | Maanikkam Pathira Ezhuthagam">
+<a href="#main" class="skip-link">முதன்மை உள்ளடக்கத்திற்குச் செல்</a>
+<div id="siteTop"></div>
+
+<main id="main">
+<!-- STATUS -->
+<section class="section alt" id="status">
+  <div class="wrap narrow">
+    <div class="sec-head left">
+      <h2>முன்பதிவு நிலை அறிதல்</h2>
+      <p>உங்கள் டோக்கன் எண்ணை உள்ளிட்டு நிலையை அறியுங்கள்.</p>
+    </div>
+    <form class="card form inline-form" id="statusForm">
+      <label for="statusToken" class="visually-hidden">டோக்கன் எண்</label>
+      <input type="text" id="statusToken" placeholder="எ.கா: SRO-2026-1042" style="text-transform:uppercase">
+      <button class="btn btn-primary" type="submit">நிலையைப் பார்</button>
+    </form>
+    <div class="card status-result" id="statusResult" aria-live="polite" hidden></div>
+  </div>
+</section>
+</main>
+
+<div id="siteFoot"></div>
+
+<script src="layout.js"></script>
+<script src="i18n.js"></script>
+<script src="script.js"></script>
+</body>
+</html>

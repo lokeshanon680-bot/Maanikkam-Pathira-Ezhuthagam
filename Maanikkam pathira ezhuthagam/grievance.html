@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="ta">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>புகார் | மாணிக்கம் பத்திர எழுத்தகம்</title>
+<meta name="description" content="புகார் / குறைதீர்ப்பு படிவம்.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Tamil:wght@400;500;600;700&family=Noto+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-page="grievance" data-title-ta="புகார் | மாணிக்கம் பத்திர எழுத்தகம்" data-title-en="Grievance | Maanikkam Pathira Ezhuthagam">
+<a href="#main" class="skip-link">முதன்மை உள்ளடக்கத்திற்குச் செல்</a>
+<div id="siteTop"></div>
+
+<main id="main">
+<!-- GRIEVANCE -->
+<section class="section alt" id="grievance">
+  <div class="wrap">
+    <div class="sec-head">
+      <h2>புகார் / குறைதீர்ப்பு</h2>
+      <p>சேவையில் தாமதம் அல்லது பிரச்சினை இருந்தால் இங்கே பதிவு செய்யுங்கள்.</p>
+    </div>
+    <div class="griev-wrap">
+      <form class="card form" id="grievForm" novalidate>
+        <label for="grName">பெயர் *</label>
+        <input type="text" id="grName" required placeholder="முழுப் பெயர்">
+        <label for="grPhone">கைபேசி எண் *</label>
+        <input type="tel" id="grPhone" required pattern="[0-9]{10}" placeholder="10 இலக்க எண்">
+        <label for="grType">புகார் வகை *</label>
+        <select id="grType" required>
+          <option value="">தேர்ந்தெடுக்கவும்</option>
+          <option>சேவையில் தாமதம்</option>
+          <option>ஆவணம் தொடர்பான பிரச்சினை</option>
+          <option>கட்டணம் தொடர்பான புகார்</option>
+          <option>ஊழல் / நடத்தை புகார்</option>
+          <option>மற்றவை</option>
+        </select>
+        <label for="grMsg">புகார் விவரம் *</label>
+        <textarea id="grMsg" rows="4" required placeholder="என்ன நடந்தது என்பதைச் சுருக்கமாக எழுதுங்கள்"></textarea>
+        <p class="form-msg" id="grievMsg" role="alert"></p>
+        <button class="btn btn-primary" type="submit">புகாரைச் சமர்ப்பி</button>
+        <p class="small muted">15 வேலை நாட்களில் பதில் வழங்கப்படும். புகார் எண்ணைச் சேமித்து வைக்கவும்.</p>
+      </form>
+      <div class="card">
+        <h3>முக்கிய குறிப்புகள்</h3>
+        <ul class="tick-list">
+          <li>லஞ்சம் கேட்டால் <b>14476</b> என்ற எண்ணில் புகார் செய்யலாம்.</li>
+          <li>புகார் செய்பவரின் விவரங்கள் ரகசியமாக வைக்கப்படும்.</li>
+          <li>ஒவ்வொரு புகாருக்கும் தனி எண் வழங்கப்படும்.</li>
+          <li>அரசு சேவைக்கு இடைத்தரகர்களை நாட வேண்டாம்.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+</main>
+
+<div id="siteFoot"></div>
+
+<script src="layout.js"></script>
+<script src="i18n.js"></script>
+<script src="script.js"></script>
+</body>
+</html>
