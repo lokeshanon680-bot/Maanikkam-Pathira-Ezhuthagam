@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="ta">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>முன்பதிவு | மாணிக்கம் பத்திர எழுத்தகம்</title>
+<meta name="description" content="ஆன்லைன் முன்பதிவு - சேவை, தேதி, நேரம் தேர்ந்தெடுத்து டோக்கன் பெறுங்கள்.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Tamil:wght@400;500;600;700&family=Noto+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-page="booking" data-title-ta="முன்பதிவு | மாணிக்கம் பத்திர எழுத்தகம்" data-title-en="Booking | Maanikkam Pathira Ezhuthagam">
+<a href="#main" class="skip-link">முதன்மை உள்ளடக்கத்திற்குச் செல்</a>
+<div id="siteTop"></div>
+
+<main id="main">
+<!-- BOOKING -->
+<section class="section" id="booking">
+  <div class="wrap">
+    <div class="sec-head">
+      <h2>ஆன்லைன் முன்பதிவு</h2>
+      <p>சேவை, தேதி, நேரம் தேர்ந்தெடுத்து முன்பதிவு செய்யுங்கள். உங்களுக்கு ஒரு டோக்கன் எண் வழங்கப்படும்.</p>
+    </div>
+    <div class="book-wrap">
+      <form class="card form" id="bookForm" novalidate>
+        <div class="grid2">
+          <div>
+            <label for="bkName">பெயர் *</label>
+            <input type="text" id="bkName" required placeholder="முழுப் பெயர்">
+          </div>
+          <div>
+            <label for="bkPhone">கைபேசி எண் *</label>
+            <input type="tel" id="bkPhone" required pattern="[0-9]{10}" placeholder="10 இலக்க எண்">
+          </div>
+        </div>
+        <label for="bkService">சேவை *</label>
+        <select id="bkService" required></select>
+
+        <div class="grid2">
+          <div>
+            <label for="bkDate">தேதி *</label>
+            <input type="date" id="bkDate" required>
+          </div>
+          <div>
+            <label for="bkSlot">நேரம் *</label>
+            <select id="bkSlot" required>
+              <option value="">தேர்ந்தெடுக்கவும்</option>
+              <option>10:00 – 11:00</option>
+              <option>11:00 – 12:00</option>
+              <option>12:00 – 01:00</option>
+              <option>02:00 – 03:00</option>
+              <option>03:00 – 04:00</option>
+              <option>04:00 – 05:00</option>
+            </select>
+          </div>
+        </div>
+        <label for="bkNote">குறிப்பு (விருப்பம்)</label>
+        <textarea id="bkNote" rows="2" placeholder="எ.கா: திருமணப் பதிவு — மணமக்கள் இருவரும் வருவார்கள்"></textarea>
+        <p class="form-msg" id="bookMsg" role="alert"></p>
+        <button class="btn btn-primary" type="submit">முன்பதிவை உறுதி செய்</button>
+        <p class="small muted">* கட்டாயம் நிரப்ப வேண்டியவை. முன்பதிவு செய்த தேதிக்கு 15 நிமிடம் முன்பாக வரவும்.</p>
+      </form>
+
+      <div class="card ticket" id="ticketBox" hidden aria-live="polite">
+        <h3>✅ முன்பதிவு உறுதிசெய்யப்பட்டது</h3>
+        <p class="token-label">உங்கள் டோக்கன் எண்</p>
+        <p class="token" id="ticketToken">—</p>
+        <ul class="ticket-list" id="ticketList"></ul>
+        <p class="small">இந்த டோக்கன் எண்ணைச் சேமித்து வைக்கவும். அதைக் கொண்டு “நிலை அறிதல்” பகுதியில் நிலையைப் பார்க்கலாம்.</p>
+        <button class="btn btn-ghost" id="ticketPrint" type="button">🖨️ அச்சிடு</button>
+      </div>
+
+      <div class="card upcoming">
+        <h3>உங்கள் முன்பதிவுகள்</h3>
+        <ul id="myBookings" class="mini-list"><li class="muted">இன்னும் முன்பதிவு இல்லை.</li></ul>
+        <button class="btn btn-ghost small-btn" id="clearBookings" type="button">எல்லாவற்றையும் நீக்கு</button>
+      </div>
+    </div>
+  </div>
+</section>
+</main>
+
+<div id="siteFoot"></div>
+
+<script src="layout.js"></script>
+<script src="i18n.js"></script>
+<script src="script.js"></script>
+</body>
+</html>

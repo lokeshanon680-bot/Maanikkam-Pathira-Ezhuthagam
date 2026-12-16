@@ -1,0 +1,6 @@
+.freebuff/
+.cloud-attachments/
+resume/
+node_modules/
+.env
+.env.*
