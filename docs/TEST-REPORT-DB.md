@@ -58,24 +58,21 @@ grants. The service key is needed for the owner seed and for backups.
 Fix: `supabase/migrations/0003_grant_service_role.sql`.
 `0001_init.sql` is also corrected for future installs.
 
-**Status: 0003 waits to be run in the SQL Editor.**
+**Status: 0003 was run in the SQL Editor on 2026-12-16. Fixed and verified.**
+After `0003`, the service key read all 13 tables (HTTP 200) and called
+`api_available_slots` (HTTP 200).
 
 ## Clean-up after the tests
 
-After `0003` is applied, run this in the SQL Editor or let me run it with the
-service key:
+Done on 2026-12-16 with the service key, after a check that the rows matched
+the test reference and phone:
 
-```sql
-delete from public.audit_logs
- where entity_id = 'MPE-9249FDF342A3';
+- deleted 1 `booking_status_history` row
+- deleted 2 `audit_logs` rows for `MPE-9249FDF342A3`
+- deleted the booking `MPE-9249FDF342A3`
+- deleted the test customer `Security Test`, phone `9000000001`
 
-delete from public.bookings
- where reference = 'MPE-9249FDF342A3';
-
-delete from public.customers
- where phone = '9000000001'
-   and not exists (select 1 from public.bookings b where b.customer_id = customers.id);
-```
+After the clean-up: `bookings` 0 rows, `customers` 0 rows, `admins` 0 rows.
 
 ## Not tested yet
 
