@@ -1,6 +1,6 @@
 # Database schema — review package
 
-**Status: prepared, not applied.** No database exists yet. Nothing has been created, changed or deleted anywhere.
+**Status: applied.** `0001_init.sql` and `0002_seed_services.sql` ran in the Supabase SQL Editor on 2026-12-16. `0003_grant_service_role.sql` fixes the rights of the server key and waits to be run. Test results: `docs/TEST-REPORT-DB.md`.
 
 Files:
 
@@ -8,6 +8,7 @@ Files:
 |---|---|
 | `supabase/migrations/0001_init.sql` | Tables, constraints, indexes, row-level security, API functions, starter office settings |
 | `supabase/migrations/0002_seed_services.sql` | The 18 services from the current website |
+| `supabase/migrations/0003_grant_service_role.sql` | Restores the rights of the server-only service key |
 | `supabase/migrations/0001_init.down.sql` | Full rollback |
 | `.env.example` | The 5 environment variables the Worker needs |
 

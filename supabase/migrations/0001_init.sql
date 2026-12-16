@@ -846,6 +846,12 @@ $$;
 revoke all on all tables in schema public from anon, authenticated;
 revoke all on all sequences in schema public from anon, authenticated;
 
+-- The server-only service key bypasses RLS, but it still needs SQL grants.
+-- It is never sent to a browser.
+grant usage on schema public to service_role;
+grant all on all tables in schema public to service_role;
+grant all on all sequences in schema public to service_role;
+
 alter table public.office_settings      enable row level security;
 alter table public.office_hours         enable row level security;
 alter table public.office_holidays      enable row level security;
@@ -979,6 +985,7 @@ grant execute on function public.api_create_booking(text, text, text, date, text
 grant execute on function public.api_track_booking(text, text) to anon, authenticated;
 grant execute on function public.api_submit_grievance(text, text, text, text, text) to anon, authenticated;
 grant execute on function public.api_available_slots(date) to anon, authenticated;
+grant execute on all functions in schema public to service_role;
 grant execute on function public.api_set_booking_status(uuid, public.booking_status, text) to authenticated;
 grant execute on function public.api_issue_token(uuid) to authenticated;
 grant execute on function public.api_reschedule_booking(uuid, date, text) to authenticated;
