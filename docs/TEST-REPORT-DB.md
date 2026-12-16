@@ -87,8 +87,15 @@ with the password grant (real login), and tested as: (a) signed-in non-admin,
 (b) staff admin, (c) owner. The throw-away user and all test rows were deleted
 after the run. The owner password was never seen or used.
 
-**37 of 42 checks passed.** Four failed checks come from one missing grant
+**First run: 37 of 42 passed.** Four failed checks came from one missing grant
 (see `0004_admin_grants.sql`); one was a wrong test expectation, not a bug.
+
+**After `0004`: 42 of 42 passed** (re-run on 2026-12-16). The four fixed checks:
+`services.private_fee` read, `office_settings.slot_capacity` read,
+`office_settings` with `select *`, owner update of `office_settings`.
+The test rows and the throw-away admin user were deleted again. Final state:
+1 admin (Ramu, owner), 1 auth user, 0 bookings, 0 customers, 0 grievances,
+0 tokens, 0 appointments.
 
 | Check | Result |
 |---|---|
@@ -111,11 +118,11 @@ after the run. The owner password was never seen or used.
 | `api_set_booking_status` → cancelled | pass |
 | `api_reschedule_booking` to a full slot refused `SLOT_FULL` | pass |
 | `api_reschedule_booking` to a free slot succeeds, appointment row created | pass (2) |
-| staff admin reads `services.private_fee` | **fail — 403, missing column grant** |
-| staff admin reads `office_settings.slot_capacity` | **fail — 403, missing column grant** |
-| staff admin reads `office_settings` with `select *` | **fail — 403, same cause** |
-| owner updates `office_settings` | **fail — 403, missing update grant** |
-| appointment row shows old slot cancelled | test expectation was wrong: a new booking has no appointment row until a reschedule, so only the new scheduled row exists. Not a bug. |
+| staff admin reads `services.private_fee` | pass after 0004 |
+| staff admin reads `office_settings.slot_capacity` | pass after 0004 |
+| staff admin reads `office_settings` with `select *` | pass after 0004 |
+| owner updates `office_settings` | pass after 0004 |
+| appointment row has new slot scheduled | pass (fixed test expectation: a new booking has no appointment row until a reschedule) |
 
 ## Fix for the 4 failed checks: `0004_admin_grants.sql`
 
@@ -134,7 +141,7 @@ Safety: RLS still limits rows. Non-admins get 0 rows and cannot write.
 `services` delete is owner-only by policy. `office_settings` update is
 owner-only by policy. `0001_init.sql` is also updated for fresh installs.
 
-**Status: 0004 waits to be run in the SQL Editor.**
+**Status: 0004 was run in the SQL Editor on 2026-12-16. Verified: 42/42 pass.**
 
 ## Clean-up after the admin tests
 
@@ -148,6 +155,5 @@ deleted. Final state: 1 admin (Ramu, owner), 1 auth user, 0 bookings,
 ## Not tested yet
 
 - Owner sign-in with the owner's own password (owner password was not used).
-- Re-run of the 4 admin grant checks after `0004`.
 - `api_create_booking` with a real paid service flow from the website.
 - The Worker API and the website forms.
