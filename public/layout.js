@@ -21,8 +21,8 @@
 <div class="topbar">
   <div class="wrap topbar-in">
     <span class="gov-brand">
-      <svg width="26" height="26" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 2 3 6v6c0 5 3.8 8.6 9 10 5.2-1.4 9-5 9-10V6l-9-4Z" fill="#f4b400"/><path d="M12 7.5a2 2 0 1 1 0 4 2 2 0 0 1 0-4Zm-3.4 9c0-1.9 1.5-3.4 3.4-3.4s3.4 1.5 3.4 3.4" stroke="#08306b" stroke-width="1.6" fill="none" stroke-linecap="round"/></svg>
-      தமிழ்நாடு அரசு <span class="sep">|</span> Government of Tamil Nadu
+      <svg width="26" height="26" viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="4" y="2.5" width="16" height="19" rx="2.5" fill="#f4b400"/><path d="M8 8h8M8 12h8M8 16h5" stroke="#08306b" stroke-width="1.6" stroke-linecap="round"/></svg>
+      தனியார் ஆவண உதவி அலுவலகம் <span class="sep">|</span> அரசு இணையதளம் அல்ல
     </span>
     <span class="top-links">
       <a href="tel:9751307063">உதவி எண்: 97513 07063</a>
@@ -42,8 +42,8 @@
       </div>
       <div>
         <h1><a href="index.html">மாணிக்கம் பத்திர எழுத்தகம்</a></h1>
-        <p class="sub">கள்ளக்குறிச்சி மாவட்டம் &middot; ஊரகப் பதிவு இயக்ககம்</p>
-        <p class="sub en">Maanikkam Pathira Ezhuthagam — Registration Department</p>
+        <p class="sub">கள்ளக்குறிச்சி மாவட்டம் &middot; தனியார் ஆவண உதவி அலுவலகம்</p>
+        <p class="sub en">Maanikkam Pathira Ezhuthagam &middot; Kallakurichi</p>
       </div>
     </div>
     <nav aria-label="முதன்மை மெனு" class="main-nav" id="nav">
@@ -59,10 +59,10 @@
   <div class="wrap foot-in">
     <div>
       <h4>மாணிக்கம் பத்திர எழுத்தகம்</h4>
-      <p>பதிவு இயக்ககம், தமிழ்நாடு அரசு.</p>
+      <p>தனியார் ஆவண &amp; பதிவு உதவி அலுவலகம்.</p>
       <p class="small">📍 <a href="https://www.google.com/maps/search/?api=1&amp;query=Dam+Road+Opposite+Post+Office+Kachirayapalayam+Vadakkanandal+Kallakurichi+606207" target="_blank" rel="noopener">டாம் ரோடு, தபால் அலுவலகத்திற்கு எதிரில், கச்சிராயபாளையம், வடக்கனந்தல், கள்ளக்குறிச்சி மாவட்டம் – 606207.</a></p>
       <p class="small">📞 <a href="tel:9751307063">97513 07063</a></p>
-      <p class="small">இந்த இணையதளம் ஒரு மாதிரி (demo) வடிவமைப்பு. அதிகாரப்பூர்வ அரசு தகவலுக்கு tnreginet.gov.in பார்க்கவும்.</p>
+      <p class="small">இந்த இணையதளம் ஒரு தனியார் ஆவண உதவி அலுவலகத்திற்கானது. இது எந்த அரசு துறையுடனும் இணைக்கப்படவில்லை. அரசுக் கட்டணம் தனி; அலுவலகச் சேவைக் கட்டணம் தனி.</p>
     </div>
     <div>
       <h4>விரைவு இணைப்புகள்</h4>
@@ -76,9 +76,8 @@
     <div>
       <h4>முக்கிய எண்கள்</h4>
       <ul>
-        <li>உதவி: <a href="tel:9751307063">97513 07063</a></li>
-        <li>குறைதீர்ப்பு: <a href="tel:1100">1100</a></li>
-        <li>லஞ்ச ஒழிப்பு: <a href="tel:14476">14476</a></li>
+        <li>அலுவலகம்: <a href="tel:9751307063">97513 07063</a></li>
+        <li>அரசு லஞ்ச ஒழிப்பு எண்: <a href="tel:14476">14476</a></li>
       </ul>
     </div>
     <div>
