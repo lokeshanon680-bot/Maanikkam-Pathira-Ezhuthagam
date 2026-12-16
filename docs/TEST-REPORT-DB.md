@@ -74,10 +74,80 @@ the test reference and phone:
 
 After the clean-up: `bookings` 0 rows, `customers` 0 rows, `admins` 0 rows.
 
+## Owner account
+
+- Owner: Ramu, email `lokeshanon680@gmail.com`
+- Auth user created by the owner in the Supabase Dashboard.
+- `public.admins` row added with role `owner`, `is_active = true`.
+
+## Admin and RLS tests (2026-12-16)
+
+Test method: a throw-away auth user was made with the service key, signed in
+with the password grant (real login), and tested as: (a) signed-in non-admin,
+(b) staff admin, (c) owner. The throw-away user and all test rows were deleted
+after the run. The owner password was never seen or used.
+
+**37 of 42 checks passed.** Four failed checks come from one missing grant
+(see `0004_admin_grants.sql`); one was a wrong test expectation, not a bug.
+
+| Check | Result |
+|---|---|
+| temporary user can sign in (real password login) | pass |
+| signed-in non-admin reads 0 rows from `bookings`, `customers`, `admins`, `grievances`, `audit_logs` | pass (5) |
+| signed-in non-admin cannot insert a customer (403) | pass |
+| signed-in non-admin gets `NOT_AUTHORIZED` on `api_set_booking_status` and `api_issue_token` | pass (2) |
+| staff admin reads `bookings`, `customers`, `appointments`, `tokens`, `booking_status_history`, `grievances`, `audit_logs` | pass (7) |
+| staff admin sees own admin row only | pass |
+| staff admin can insert and update a customer | pass (2) |
+| staff admin cannot make self owner | pass |
+| staff admin cannot update `office_settings` (owner only) | pass (403) |
+| owner sees all admin rows | pass |
+| public booking 1–3 in one slot | pass (3) |
+| 4th booking in the same slot refused `SLOT_FULL` | pass |
+| public grievance submission → `GRV-…` | pass |
+| admin reads the 3 new bookings | pass |
+| `api_issue_token` gives token 1, next gives token 2, repeat gives same token (duplicate, no second row) | pass (3) |
+| `api_set_booking_status` → confirmed, history row added | pass (2) |
+| `api_set_booking_status` → cancelled | pass |
+| `api_reschedule_booking` to a full slot refused `SLOT_FULL` | pass |
+| `api_reschedule_booking` to a free slot succeeds, appointment row created | pass (2) |
+| staff admin reads `services.private_fee` | **fail — 403, missing column grant** |
+| staff admin reads `office_settings.slot_capacity` | **fail — 403, missing column grant** |
+| staff admin reads `office_settings` with `select *` | **fail — 403, same cause** |
+| owner updates `office_settings` | **fail — 403, missing update grant** |
+| appointment row shows old slot cancelled | test expectation was wrong: a new booking has no appointment row until a reschedule, so only the new scheduled row exists. Not a bug. |
+
+## Fix for the 4 failed checks: `0004_admin_grants.sql`
+
+`0001` gave `authenticated` only a column-limited SELECT on `services` and
+`office_settings`, and no write grant. Row Level Security policies existed,
+but the base SQL privileges were missing.
+
+`0004_admin_grants.sql` adds:
+
+- `select (private_fee, created_at, updated_at)` on `services` to `authenticated`
+- `insert, update, delete` on `services` to `authenticated`
+- `select (slot_capacity)` on `office_settings` to `authenticated`
+- `update` on `office_settings` to `authenticated`
+
+Safety: RLS still limits rows. Non-admins get 0 rows and cannot write.
+`services` delete is owner-only by policy. `office_settings` update is
+owner-only by policy. `0001_init.sql` is also updated for fresh installs.
+
+**Status: 0004 waits to be run in the SQL Editor.**
+
+## Clean-up after the admin tests
+
+All test rows were deleted with the service key and checked to be gone:
+bookings, customers, grievances, tokens, appointments, status history and
+the related audit rows (6 bookings, 7 customers, 1 grievance, 2 tokens,
+1 appointment, 10 history rows, 13 audit rows). The throw-away auth user was
+deleted. Final state: 1 admin (Ramu, owner), 1 auth user, 0 bookings,
+0 customers, 0 grievances, 0 tokens, 0 appointments.
+
 ## Not tested yet
 
-- Admin login and admin reads of the private tables (no admin user exists yet).
-- `api_submit_grievance`, `api_issue_token`, `api_reschedule_booking`,
-  `api_set_booking_status` with a signed-in admin.
-- Capacity limit: a fourth booking in one slot must fail.
+- Owner sign-in with the owner's own password (owner password was not used).
+- Re-run of the 4 admin grant checks after `0004`.
+- `api_create_booking` with a real paid service flow from the website.
 - The Worker API and the website forms.

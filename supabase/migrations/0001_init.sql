@@ -893,6 +893,11 @@ create policy services_admin_delete on public.services
   for delete to authenticated
   using (public.is_owner());
 
+-- Admin screens also need the private fee and the write actions. Row Level
+-- Security still limits these to admins (and delete to owners).
+grant select (private_fee, created_at, updated_at) on public.services to authenticated;
+grant insert, update, delete on public.services to authenticated;
+
 -- Slot labels and office hours are needed to draw the booking form.
 grant select on public.time_slots to anon, authenticated;
 grant select on public.office_hours to anon, authenticated;
@@ -900,6 +905,8 @@ grant select on public.office_holidays to anon, authenticated;
 grant select (id, office_name_ta, office_name_en, address_ta, address_en, phone, email,
               booking_notice_days, max_days_ahead, updated_at)
   on public.office_settings to anon, authenticated;
+grant select (slot_capacity) on public.office_settings to authenticated;
+grant update on public.office_settings to authenticated;
 
 create policy time_slots_public_read on public.time_slots
   for select to anon using (is_active);
