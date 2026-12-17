@@ -4,7 +4,7 @@ Date: 16 December 2026
 Audited by: Freebuff (Buffy)
 Scope: the full project folder (static site + Cloudflare Worker), the live site, and the public GitHub repository.
 
-**Progress:** C2 (false government identity) is fixed and verified in the browser in both languages. The database schema files for C1/C3/C5 are prepared in `supabase/migrations/` and are not applied. See `docs/DB-SCHEMA.md`.
+**Progress:** C2 (false government identity) is fixed and verified in the browser in both languages. All migrations (`0001`–`0005`) are applied and tested. The Worker API, admin dashboard, API-connected public pages, legal pages and PDF forms are built on `dev` and tested locally. **Not deployed.** See `docs/DB-SCHEMA.md`, `docs/FRONTEND.md` and `docs/SECURITY.md`.
 
 ---
 
@@ -92,9 +92,9 @@ Impact: a grievance is functionally lost. The page promises "a reply within 15 w
 
 **H4.** The customer list of "your bookings" is not cancellable or reschedulable, and "Clear all" silently deletes records that the office may consider real (`script.js:775-783`).
 
-**H5.** The Forms page is misleading. It offers "PDF · 240 KB" downloads that produce a plain `.txt` file (`script.js:868-884`), and the sample sheet asks the user to write an **Aadhaar number** on it. Two problems: false labelling, and soliciting an ID number the office does not need.
+**H5.** The Forms page is misleading. It offers "PDF · 240 KB" downloads that produce a plain `.txt` file (`script.js:868-884`), and the sample sheet asks the user to write an **Aadhaar number** on it. Two problems: false labelling, and soliciting an ID number the office does not need. **Resolved:** the forms page now links 8 real PDF forms in `public/assets/forms/`; the forms contain no Aadhaar number field.
 
-**H6.** Footer links "Privacy Policy", "Accessibility" and "Terms" are `href="#"` (`layout.js:89-91`). They are dead buttons. No privacy policy, no terms, no consent notice, no retention/deletion policy exists (Phase 10 missing).
+**H6.** Footer links "Privacy Policy", "Accessibility" and "Terms" are `href="#"` (`layout.js:89-91`). They are dead buttons. No privacy policy, no terms, no consent notice, no retention/deletion policy exists (Phase 10 missing). **Resolved:** the footer links now open `public/privacy.html`, `public/accessibility.html` and `public/terms.html`.
 
 **H7.** Fee data is partly placeholders: "₹—" in `script.js` for patta, copy, search (`fee` strings), and `RATES` rates are hardcoded with a flat 10% urban uplift. Fine as an estimate, but it must be labelled and owned by the office, not by code.
 

@@ -83,16 +83,16 @@
     <div>
       <h4>கொள்கை</h4>
       <ul>
-        <li><a href="#">தனியுரிமைக் கொள்கை</a></li>
-        <li><a href="#">அணுகல்தன்மை</a></li>
-        <li><a href="#">பயன்பாட்டு விதிமுறைகள்</a></li>
+        <li><a href="privacy.html">தனியுரிமைக் கொள்கை</a></li>
+        <li><a href="accessibility.html">அணுகல்தன்மை</a></li>
+        <li><a href="terms.html">பயன்பாட்டு விதிமுறைகள்</a></li>
       </ul>
     </div>
   </div>
   <div class="foot-bottom">
     <div class="wrap">
       <span>© 2026 மாணிக்கம் பத்திர எழுத்தகம். அனைத்து உரிமைகளும் பாதுகாக்கப்பட்டவை.</span>
-      <span>கடைசி புதுப்பிப்பு: 11 டிசம்பர் 2026</span>
+      <span>கடைசி புதுப்பிப்பு: 17 டிசம்பர் 2026</span>
     </div>
   </div>
 </footer>`;

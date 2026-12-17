@@ -19,9 +19,17 @@ Live website and `main` branch are unchanged.
 | `public/grievance.html` | Public grievance form wired to `/api/grievances` |
 | `public/script.js` | Booking, status and grievance sections rewritten for the API; no `localStorage` as a data store and no unescaped customer text in HTML |
 | `public/i18n.js` | New Tamil → English entries for the updated pages |
-| `public/style.css` | Small responsive fix for the status timeline labels |
+| `public/style.css` | Small responsive fix for the status timeline labels; policy page and download-link styles |
+| `public/services.html` | Services grid now loads active services from `/api/services` |
+| `public/fees.html` | Fee calculator service list now loads from `/api/services` |
+| `public/forms.html` | Downloads real PDF application forms from `public/assets/forms/` |
+| `public/contact.html` | Shows the office email when the owner sets it in Settings |
+| `public/privacy.html` | Privacy Policy page (Tamil + English) |
+| `public/accessibility.html` | Accessibility page (Tamil + English) |
+| `public/terms.html` | Terms of Use page (Tamil + English) |
+| `public/assets/forms/*.pdf` | 8 bilingual PDF application forms (marriage, birth, death, EC, patta transfer, certified copy, document search, grievance) |
 
-`api.js` is also included in `index.html`, `services.html`, `fees.html`, `forms.html`, `notices.html` and `contact.html` before `script.js`. Service list, fee calculator and static pages keep working as before. The sample form download no longer contains an Aadhaar number line.
+`api.js` is included in `index.html`, `services.html`, `fees.html`, `forms.html`, `notices.html`, `contact.html` and the three policy pages before `script.js`. The footer policy links now point to the real pages.
 
 ## 2. Public pages
 
@@ -45,6 +53,25 @@ Live website and `main` branch are unchanged.
 - Submit sends `POST /api/grievances`.
 - Success shows the `GRV-…` number, status and a reminder to keep the number.
 - `?ref=…` prefills the optional booking reference.
+
+### Services and fee calculator (`services.html`, `fees.html`)
+- Both pages call `GET /api/services` and use the live database data: active services only, with live names, descriptions, government fees, processing time and documents.
+- Inactive services are hidden from both pages and cannot be booked.
+- While loading, the grid and fee dropdown show a loading message. If the API fails, they show a plain bilingual error message instead of stale data.
+- The fee calculator still uses approximate rates for sale, gift, partition, lease and agreement. Other services show the live government fee text.
+
+### Forms (`forms.html`)
+- Lists 8 real PDF files from `public/assets/forms/` with a direct download link.
+- The forms are bilingual private office application forms, not official government forms.
+
+### Contact (`contact.html`)
+- Calls `GET /api/office`. If `office.email` is set, the email row appears with a `mailto:` link.
+- If the email is empty, the email row stays hidden.
+
+### Policy pages (`privacy.html`, `accessibility.html`, `terms.html`)
+- Linked from the footer on every page.
+- Static bilingual pages (Tamil default, English with the language switch).
+- They explain data collected, purpose, cookies, security, sharing, rights, accessibility features/limits and terms of use.
 
 ### Common behaviour
 - Loading state on every button; success message and plain error message for every action.
@@ -112,3 +139,6 @@ The local harness and test scripts are in `.freebuff/` (gitignored).
 - Migration 0005 is applied. No further database changes are pending.
 - Existing security headers apply to all new static pages. Scripts are
   external files only (CSP `script-src 'self'`).
+- Deployment, backup/restore, admin, security and limitation guides are in
+  `docs/DEPLOYMENT.md`, `docs/BACKUP-RESTORE.md`, `docs/ADMIN-GUIDE.md`,
+  `docs/SECURITY.md` and `docs/LIMITATIONS.md`.

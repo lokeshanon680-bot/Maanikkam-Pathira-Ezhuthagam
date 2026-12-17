@@ -319,14 +319,14 @@ const NOTICES = [
 ];
 
 const FORMS = [
-  { name: "திருமணப் பதிவு விண்ணப்பம்", code: "Form-I", size: "PDF · 240 KB" },
-  { name: "பிறப்புப் பதிவு விண்ணப்பம்", code: "Form-II", size: "PDF · 180 KB" },
-  { name: "இறப்புப் பதிவு விண்ணப்பம்", code: "Form-III", size: "PDF · 175 KB" },
-  { name: "வில்லங்கச் சான்றிதழ் விண்ணப்பம்", code: "Form-EC", size: "PDF · 210 KB" },
-  { name: "பட்டா மாற்ற விண்ணப்பம்", code: "Form-PT", size: "PDF · 195 KB" },
-  { name: "ஆவண நகல் கோரும் விண்ணப்பம்", code: "Form-CC", size: "PDF · 160 KB" },
-  { name: "ஆவணத் தேடல் விண்ணப்பம்", code: "Form-DS", size: "PDF · 150 KB" },
-  { name: "புகார் படிவம்", code: "Form-GR", size: "PDF · 120 KB" }
+  { name: "திருமணப் பதிவு விண்ணப்பம்", code: "Form-I", file: "assets/forms/form-i-marriage.pdf", size: "PDF · 66 KB" },
+  { name: "பிறப்புப் பதிவு விண்ணப்பம்", code: "Form-II", file: "assets/forms/form-ii-birth.pdf", size: "PDF · 64 KB" },
+  { name: "இறப்புப் பதிவு விண்ணப்பம்", code: "Form-III", file: "assets/forms/form-iii-death.pdf", size: "PDF · 62 KB" },
+  { name: "வில்லங்கச் சான்றிதழ் விண்ணப்பம்", code: "Form-EC", file: "assets/forms/form-ec.pdf", size: "PDF · 63 KB" },
+  { name: "பட்டா மாற்ற விண்ணப்பம்", code: "Form-PT", file: "assets/forms/form-pt.pdf", size: "PDF · 62 KB" },
+  { name: "ஆவண நகல் கோரும் விண்ணப்பம்", code: "Form-CC", file: "assets/forms/form-cc.pdf", size: "PDF · 62 KB" },
+  { name: "ஆவணத் தேடல் விண்ணப்பம்", code: "Form-DS", file: "assets/forms/form-ds.pdf", size: "PDF · 60 KB" },
+  { name: "புகார் படிவம்", code: "Form-GR", file: "assets/forms/form-gr.pdf", size: "PDF · 62 KB" }
 ];
 
 const FAQS = [
@@ -499,10 +499,52 @@ const dateStr = (d) => d.toLocaleDateString("ta-IN", { day: "2-digit", month: "s
 const isEn = () => (window.I18N ? I18N.lang() === "en" : false);
 const t = (ta, en) => (isEn() ? en : ta);
 const svcName = (s) => (isEn() ? s.en : s.name);
-const svcDesc = (s) => (isEn() ? EN.services[s.id].desc : s.desc);
-const svcTime = (s) => (isEn() ? EN.services[s.id].time : s.time);
-const svcFee = (s) => (isEn() ? EN.services[s.id].fee : s.fee);
-const svcDocs = (s) => (isEn() ? EN.services[s.id].docs : s.docs);
+const svcDesc = (s) => (isEn() ? (s.enDesc || (EN.services[s.id] && EN.services[s.id].desc) || s.desc) : s.desc);
+const svcTime = (s) => (isEn() ? (s.enTime || (EN.services[s.id] && EN.services[s.id].time) || s.time) : s.time);
+const svcFee = (s) => (isEn() ? (s.enFee || (EN.services[s.id] && EN.services[s.id].fee) || s.fee) : s.fee);
+const svcDocs = (s) => (isEn() ? (s.enDocs || (EN.services[s.id] && EN.services[s.id].docs) || s.docs) : s.docs);
+
+/* live services from /api/services (active services only) */
+let liveServices = null;
+let liveServicesErr = null;
+function activeServices() { return liveServices || SERVICES; }
+function mapApiService(s) {
+  const base = SERVICES.find((x) => x.id === s.code) || {};
+  return {
+    id: s.code, code: s.code, cat: s.category, icon: base.icon || "📄",
+    name: s.name_ta || "", en: s.name_en || "",
+    desc: s.description_ta || "", enDesc: s.description_en || "",
+    fee: s.government_fee_ta || "", enFee: s.government_fee_en || "",
+    time: s.processing_ta || "", enTime: s.processing_en || "",
+    docs: Array.isArray(s.documents_ta) ? s.documents_ta : [],
+    enDocs: Array.isArray(s.documents_en) ? s.documents_en : [],
+  };
+}
+async function initLiveServices() {
+  if (!$("#serviceGrid") && !$("#feeService")) return;
+  try {
+    const d = await api("/api/services");
+    liveServices = (d.services || []).map(mapApiService);
+    liveServicesErr = null;
+  } catch (e) {
+    liveServices = [];
+    liveServicesErr = e.code || "SERVER_ERROR";
+  }
+  renderServices();
+  renderServiceOptions();
+}
+async function initContactPage() {
+  const row = $("#contactEmailRow");
+  if (!row) return;
+  try {
+    const d = await api("/api/office");
+    const email = d.office && d.office.email;
+    if (!email) return;
+    const a = $("#contactEmail");
+    if (a) { a.textContent = email; a.href = "mailto:" + email; }
+    row.hidden = false;
+  } catch {}
+}
 const fmtDate = (d) => d.toLocaleDateString(isEn() ? "en-IN" : "ta-IN", { day: "2-digit", month: "short", year: "numeric" });
 const statusLabel = (s) => (isEn() ? EN.status[s] || s : s);
 const M = window.MPE;
@@ -589,7 +631,23 @@ function svcMatches(s) {
 
 function renderServices() {
   if (!$("#serviceGrid")) return;
-  const list = SERVICES.filter(svcMatches);
+  const emptyMsg = $("#emptyMsg");
+  const setEmpty = (text, show) => {
+    if (!emptyMsg) return;
+    if (text) emptyMsg.textContent = text;
+    emptyMsg.hidden = !show;
+  };
+  if (liveServices === null) {
+    $("#serviceGrid").innerHTML = "";
+    setEmpty(t("ஏற்றுகிறது…", "Loading…"), true);
+    return;
+  }
+  if (liveServicesErr) {
+    $("#serviceGrid").innerHTML = "";
+    setEmpty(M.errText(liveServicesErr), true);
+    return;
+  }
+  const list = activeServices().filter(svcMatches);
   $("#serviceGrid").innerHTML = list.map((s) => `
     <article class="svc">
       <div class="ico" aria-hidden="true">${s.icon}</div>
@@ -598,7 +656,7 @@ function renderServices() {
       <div class="meta"><span>⏱ ${svcTime(s)}</span></div>
       <button class="link" data-detail="${s.id}" aria-label="${t(s.name + " விவரங்களைப் பார்", "View details of " + s.en)}">${t("விவரங்கள் & ஆவணங்கள் →", "Details & documents →")}</button>
     </article>`).join("");
-  $("#emptyMsg").hidden = list.length > 0;
+  setEmpty(t("தேடலுக்கு ஏற்ற சேவை கிடைக்கவில்லை. வேறு சொல்லை முயற்சிக்கவும்.", "No service matches your search. Try another word."), list.length === 0);
   $$("#serviceGrid .link").forEach((b) => b.addEventListener("click", () => openDetail(b.dataset.detail)));
 }
 
@@ -618,7 +676,7 @@ if (qParam && $("#serviceGrid")) {
 /* ---------------- modal ---------------- */
 let lastFocus = null;
 function openDetail(id) {
-  const s = SERVICES.find((x) => x.id === id);
+  const s = activeServices().find((x) => x.id === id);
   if (!s || !$("#modal")) return;
   lastFocus = document.activeElement;
   $("#modalBody").innerHTML = `
@@ -656,11 +714,21 @@ const feeSelect = $("#feeService");
 
 function renderServiceOptions() {
   if (!feeSelect) return;
+  if (liveServices === null) {
+    feeSelect.disabled = true;
+    feeSelect.innerHTML = `<option value="">${esc(t("ஏற்றுகிறது…", "Loading…"))}</option>`;
+    return;
+  }
+  if (liveServicesErr) {
+    feeSelect.disabled = true;
+    feeSelect.innerHTML = `<option value="">${esc(M.errText(liveServicesErr))}</option>`;
+    return;
+  }
   const feeVal = feeSelect.value;
-  feeSelect.innerHTML = SERVICES.map((s) => `<option value="${esc(s.id)}">${esc(svcName(s))}</option>`).join("");
-  if (feeVal) feeSelect.value = feeVal;
+  feeSelect.disabled = false;
+  feeSelect.innerHTML = activeServices().map((s) => `<option value="${esc(s.id)}">${esc(svcName(s))}</option>`).join("");
+  if (feeVal && activeServices().some((s) => s.id === feeVal)) feeSelect.value = feeVal;
 }
-renderServiceOptions();
 
 const RATES = {
   sale:    { stamp: 0.07, reg: 0.04, needValue: true },
@@ -677,11 +745,16 @@ function inr(n) {
 on("#feeForm", "submit", (e) => {
   e.preventDefault();
   const id = feeSelect.value;
-  const s = SERVICES.find((x) => x.id === id);
+  const s = activeServices().find((x) => x.id === id);
   const rate = RATES[id];
   const value = Number($("#feeValue").value) || 0;
   const urban = $("#feeType").value === "urban";
   const box = $("#feeResult");
+
+  if (!s) {
+    box.innerHTML = `<h3>${t("மதிப்பீடு", "Estimate")}</h3><p class="form-msg err" style="margin:0">${esc(M.errText(liveServicesErr || "SERVICE_NOT_FOUND"))}</p>`;
+    return;
+  }
 
   if (rate) {
     if (value <= 0) {
@@ -976,29 +1049,8 @@ function renderDownloads() {
   <div class="dl">
     <div class="file" aria-hidden="true">PDF</div>
     <div class="info"><b>${isEn() ? EN.forms[i] : f.name}</b><span>${f.code} · ${f.size}</span></div>
-    <button type="button" data-form="${f.code}">${t("பதிவிறக்கம்", "Download")}</button>
+    <a href="${f.file}" download>${t("பதிவிறக்கம்", "Download")}</a>
   </div>`).join("");
-
-  $$("#downloadList button").forEach((btn) => btn.addEventListener("click", () => {
-    const f = FORMS.find((x) => x.code === btn.dataset.form);
-    demoDownload(f);
-    btn.textContent = t("✓ சேமிக்கப்பட்டது", "✓ Saved");
-    setTimeout(() => (btn.textContent = t("பதிவிறக்கம்", "Download")), 2000);
-  }));
-}
-
-function demoDownload(f) {
-  const i = FORMS.indexOf(f);
-  const name = isEn() ? EN.forms[i] : f.name;
-  const text = isEn()
-    ? `${name} (${f.code})\nMaanikkam Pathira Ezhuthagam, Kallakurichi\n\nThis is a sample form. Get the official government form from tnreginet.gov.in.\n\n1. Applicant name: ____________________\n2. Address: ____________________\n3. Service type: ____________________\n4. Mobile: ____________________\n5. Service details: ____________________\n\nSignature: ____________________\nDate: ____________________\n`
-    : `${f.name} (${f.code})\nமாணிக்கம் பத்திர எழுத்தகம், கள்ளக்குறிச்சி\n\nஇது ஒரு மாதிரி படிவம். அதிகாரப்பூர்வ அரசுப் படிவத்தை tnreginet.gov.in இணையதளத்தில் பெறவும்.\n\n1. விண்ணப்பதாரர் பெயர்: ____________________\n2. முகவரி: ____________________\n3. சேவை வகை: ____________________\n4. கைபேசி: ____________________\n5. சேவை விவரம்: ____________________\n\nகையொப்பம்: ____________________\nதேதி: ____________________\n`;
-  const blob = new Blob([text], { type: "text/plain;charset=utf-8" });
-  const a = document.createElement("a");
-  a.href = URL.createObjectURL(blob);
-  a.download = f.code + "-form.txt";
-  a.click();
-  URL.revokeObjectURL(a.href);
 }
 
 /* ---------------- notices ---------------- */
@@ -1080,4 +1132,6 @@ function renderAll() {
 }
 window.SRO_RENDER = renderAll;
 if ($("#bkService")) initBookingPage();
+if ($("#serviceGrid") || $("#feeService")) initLiveServices();
+if ($("#contactEmailRow")) initContactPage();
 renderAll();

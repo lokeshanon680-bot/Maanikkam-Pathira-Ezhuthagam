@@ -8,8 +8,8 @@ deployed. The live site and `main` branch were not touched.
 
 | Suite | Result |
 |---|---|
-| Existing API regression (`api-test.mjs`) | **74 / 74 PASS**, then **78 / 78 PASS** after migration 0005 added 4 grievance audit checks |
-| Browser end-to-end (`e2e-test.mjs`, headless Chrome) | **43 / 43 PASS** (re-run after migration 0005, still 43 / 43) |
+| Existing API regression (`api-test.mjs`) | **78 / 78 PASS** (re-run on 2026-12-17 after production-readiness changes) |
+| Browser end-to-end (`e2e-test.mjs`, headless Chrome) | **51 / 51 PASS** (43 existing + 8 new production-readiness checks) |
 
 Test data was deleted after each run. Final database state: 1 auth user
 (`lokeshanon680@gmail.com`), 1 admin (`Ramu`, owner), 0 bookings, 0 customers,
@@ -22,7 +22,7 @@ Test data was deleted after each run. Final database state: 1 auth user
 > actor and changed fields, note-only update works, and `resolved_at` is set
 > for `resolved`; all 78 pass. The browser suite was re-run: 43 / 43 pass.
 
-## Browser test results (43 checks)
+## Browser test results (51 checks)
 
 Environment: temporary staff admin user (created through the service key for
 the test only and deleted afterwards). Booking test phone `9000000021`.
@@ -99,14 +99,26 @@ the test only and deleted afterwards). Booking test phone `9000000021`.
 - Status page at 390×844: no page-level horizontal overflow
 - Grievance page at 390×844: no page-level horizontal overflow
 
+**Production-readiness pages (8 checks)**
+
+- Privacy page loads and footer links point to `privacy.html`, `accessibility.html` and `terms.html`
+- Privacy page switches to English
+- Accessibility page loads
+- Terms page loads
+- Forms page offers 8 real PDF downloads; each file returns `application/pdf`
+- Services page loads 18 live services from `/api/services`
+- Fees page loads 18 live services and calculates a fee
+- Contact page shows the office email only when it is set (currently empty, so the row is hidden)
+
 ## API regression test
 
-The API test was run after the frontend changes: **74/74 pass**. After
-migration 0005 was applied, `worker.js` grievance update switched to the
-audited function and 4 checks were added; the suite then passed **78/78**,
-covering public endpoints, admin auth, bookings, customers, grievances
-(including `grievance.update` audit row, note-only update and `resolved_at`),
-services, settings, audit, stats, CSV and rate limits. See `docs/API.md`.
+The API test was run again after the production-readiness changes: **78/78
+pass** (no API code changed). After migration 0005 was applied, `worker.js`
+grievance update switched to the audited function and 4 checks were added; the
+suite then passed **78/78**, covering public endpoints, admin auth, bookings,
+customers, grievances (including `grievance.update` audit row, note-only
+update and `resolved_at`), services, settings, audit, stats, CSV and rate
+limits. See `docs/API.md`.
 
 ## Screenshots
 

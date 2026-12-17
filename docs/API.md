@@ -1,6 +1,6 @@
 # Worker API (`worker.js`)
 
-Status: implemented and tested locally on 2026-12-16. **Not deployed.**
+Status: implemented and tested locally on 2026-12-17. **Not deployed.**
 The live website is unchanged.
 
 ## How it works
@@ -44,6 +44,12 @@ The live website is unchanged.
 Error codes: `INVALID_*`, `DATE_TOO_SOON`, `DATE_TOO_FAR`, `OFFICE_CLOSED`,
 `OFFICE_HOLIDAY`, `SLOT_FULL`, `SERVICE_UNAVAILABLE`, `RATE_LIMITED` (429),
 `BODY_TOO_LARGE` (413), `UNSUPPORTED_MEDIA_TYPE` (415), `INVALID_JSON` (400).
+
+- `GET /api/services` returns only active services. The booking form,
+  `services.html` and `fees.html` read service names, fees, descriptions,
+  processing time, documents and active state from this endpoint.
+- `GET /api/office` includes `email` (nullable). `contact.html` shows the email
+  only when it is set.
 
 ## Admin endpoints (cookie login required)
 
@@ -100,6 +106,9 @@ data and the temporary user were deleted after the run.
 - Admin data: customers with search, grievances list/patch/filter + audit row + note-only + resolved_at, services with private_fee + patch, settings read, staff 403 / owner 200, audit log, stats, CSV report, logout (21 checks; 78 checks in total after 4 grievance checks were added)
 - Rate limits: 429 after 30 track calls and after 12 login attempts (2 checks)
 - `worker.js` contains no service role key or its name (1 check)
+
+Re-run on 2026-12-17 after the production-readiness page changes: **78/78
+pass** (no API code changed).
 
 After clean-up: 1 admin (Ramu, owner), 1 auth user, 0 bookings, 0 customers,
 0 grievances, 0 tokens, 0 appointments.

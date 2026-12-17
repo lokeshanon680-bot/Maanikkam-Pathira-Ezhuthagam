@@ -175,8 +175,8 @@ input:focus,select:focus,textarea:focus{border-color:var(--blue);box-shadow:0 0 
 .dl .info{flex:1}
 .dl .info b{display:block;font-size:.9rem;color:var(--navy)}
 .dl .info span{font-size:.76rem;color:var(--muted)}
-.dl button{border:1px solid var(--navy);background:#fff;color:var(--navy);border-radius:7px;padding:5px 12px;font-size:.78rem;cursor:pointer;font-family:inherit;font-weight:600}
-.dl button:hover{background:var(--navy);color:#fff}
+.dl button,.dl a{border:1px solid var(--navy);background:#fff;color:var(--navy);border-radius:7px;padding:5px 12px;font-size:.78rem;cursor:pointer;font-family:inherit;font-weight:600;text-decoration:none;display:inline-block}
+.dl button:hover,.dl a:hover{background:var(--navy);color:#fff}
 
 /* notices */
 .notice-list{list-style:none;padding:0;margin:0}
@@ -245,6 +245,10 @@ html.hc{--bg:#fff;--ink:#000;--muted:#333;--line:#000;--navy:#000;--navy-dark:#0
 html.hc .hero{background:#000}
 html.hc .section.alt{background:#fff}
 html.hc .svc,html.hc .card,html.hc .dl,html.hc .steps li,html.hc .notice-list li{background:#fff}
+.policy h3{margin:18px 0 6px;color:var(--navy);font-size:1.02rem}
+.policy p{margin:0 0 8px}
+.policy ul{margin:0 0 8px;padding-left:20px}
+.policy li{margin:0 0 4px}
 
 /* responsive */
 @media(max-width:980px){

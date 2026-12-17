@@ -1,5 +1,7 @@
 # Supabase setup — what you do, what I do
 
+**Status: completed.** The project was created and migrations `0001`–`0005` are applied. The owner account (`lokeshanon680@gmail.com`) exists. This page is kept as a setup record.
+
 Your five points are approved. This file lists the smallest set of steps to get a
 real database, and who does each step.
 
@@ -40,9 +42,11 @@ In the project folder:
 cp .env.example .env
 ```
 
-Open `.env` in a text editor and fill the three lines. `.env` is already ignored
-by git, so it never goes to GitHub. Leave `SESSION_SECRET` empty for now — I
-will fill it with a random value.
+Open `.env` in a text editor and fill the lines you need. `.env` is already
+ignored by git, so it never goes to GitHub. There is no `SESSION_SECRET` value.
+The Worker needs only `SUPABASE_URL` and `SUPABASE_ANON_KEY`. The service role
+key is for local setup, test and backup scripts only and must never go into the
+Worker.
 
 Then tell me: "keys are in .env". I read the file from disk; the values never
 appear in the chat.
@@ -61,13 +65,18 @@ appear in the chat.
    then add the `admins` row with role `owner`.
 4. Put the keys into the Worker environment and build the `/api` routes.
 
-## Still needed from you
+## Optional: office email
 
-- The **office email address** for the website (the old government address was
-  removed). It appears on the contact page.
-- The **owner admin login** you want: email and a strong password. Do not send
-  the password in chat — make the user in the dashboard (Authentication → Users →
-  Add user) and tell me the email only.
+- The old government email address was removed.
+- The office email is now optional. The owner can enter it in the dashboard
+  **Settings** tab. The contact page shows it automatically when it is set. If
+  it is empty, the contact page hides the email row.
+
+## Owner login
+
+The owner admin account was created (`lokeshanon680@gmail.com`, admin name
+`Ramu`, role `owner`). No public sign-up exists. See `docs/ADMIN-GUIDE.md` for
+adding staff and resetting passwords.
 
 ## Stop rules
 

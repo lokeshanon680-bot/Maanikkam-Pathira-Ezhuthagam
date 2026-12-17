@@ -1,6 +1,6 @@
 # Database schema — review package
 
-**Status: applied.** `0001_init.sql` and `0002_seed_services.sql` ran in the Supabase SQL Editor on 2026-12-16. `0003_grant_service_role.sql` fixes the rights of the server key and waits to be run. Test results: `docs/TEST-REPORT-DB.md`.
+**Status: applied.** All migrations `0001`–`0005` ran in the Supabase SQL Editor (`0001` and `0002` on 2026-12-16; `0003` and `0004` on 2026-12-16; `0005` on 2026-12-17 after owner approval). No database change is pending. Test results: `docs/TEST-REPORT-DB.md`.
 
 Files:
 
@@ -12,7 +12,7 @@ Files:
 | `supabase/migrations/0004_admin_grants.sql` | Column and write grants for signed-in admins (RLS still limits rows) |
 | `supabase/migrations/0005_audited_grievance_update.sql` | Adds `api_update_grievance()` so admin grievance edits are written to `audit_logs`. Applied in the Supabase SQL Editor on 2026-12-17 after owner approval |
 | `supabase/migrations/0001_init.down.sql` | Full rollback |
-| `.env.example` | The 5 environment variables the Worker needs |
+| `.env.example` | Environment variable names for local work. The Worker needs only `SUPABASE_URL`, `SUPABASE_ANON_KEY` and the `ASSETS` binding |
 
 ---
 
@@ -61,10 +61,10 @@ Also handled:
 
 | Item | Effect |
 |---|---|
-| Existing website pages | None. They keep working as they do now until the Worker API step |
+| Existing website pages | On `dev`, booking, status, grievance, services, fees, forms and contact pages now use the API. The live site is unchanged until deployment |
 | Existing customer data | None exists. The old data was in each visitor's browser and cannot be recovered |
 | Live site | Not touched |
-| Your files | Three new SQL files, one `.env.example`, this document |
+| Your files | SQL migrations, Worker API, admin pages, public pages, PDF forms and documentation |
 | Cost | Supabase free plan is enough to start. Confirm limits before you rely on it |
 
 ---
@@ -87,28 +87,28 @@ Also handled:
 
 ---
 
-## 5. To apply it, you must confirm these five points
+## 5. Approval and applied steps
 
-1. You approve creating one Supabase project under your email.
-2. You approve applying `0001_init.sql` and `0002_seed_services.sql` to it.
-3. You understand the project is new and empty, so `revoke all` on `public` is safe here.
-4. You will supply, or let me create, the office owner account (email + strong password). There is **no** public sign-up.
-5. You approve storing customer name and mobile number — and nothing more sensitive — in this database.
+1. The owner approved creating one Supabase project under their email.
+2. The owner approved applying the migrations to it.
+3. The project is new and empty, so `revoke all` on `public` was safe here.
+4. The owner supplied the owner account (`lokeshanon680@gmail.com`, admin name `Ramu`). There is **no** public sign-up.
+5. The owner approved storing customer name and mobile number — and nothing more sensitive — in this database.
 
-When you say yes, the steps are:
+Applied steps:
 
-1. Create the project, copy `SUPABASE_URL` and the two keys into the Worker environment.
-2. Apply `0001`, then `0002`.
-3. Run the admin seed: create the auth user, then `insert into public.admins (id, full_name, role) values ('<user-id>', '<name>', 'owner');`
-4. Test: anon read of `bookings` must fail, `api_create_booking` must succeed, `api_track_booking` must fail with a wrong phone.
+1. Created the project and copied `SUPABASE_URL` and the two keys into `.env`.
+2. Applied `0001` through `0005` in the Supabase SQL Editor.
+3. Created the owner auth user and added the `public.admins` row with role `owner`.
+4. Tested: anon read of `bookings` fails, `api_create_booking` succeeds, `api_track_booking` fails with a wrong phone. Results: `docs/TEST-REPORT-DB.md`.
 
 ---
 
-## 6. Not in this package yet
+## 6. Delivered after this schema
 
-- The Worker API that calls these functions.
-- The admin dashboard pages.
-- Legal pages (privacy, terms) and the consent notice.
-- Backup and restore runbook.
-
-These come in the next steps, in the order of the plan.
+- Worker API that calls these functions (`worker.js`).
+- Admin dashboard pages (`public/admin*.html`, `public/admin*.js`).
+- Legal pages: privacy policy, accessibility and terms of use.
+- PDF application forms in `public/assets/forms/`.
+- Backup and restore runbook (`docs/BACKUP-RESTORE.md`).
+- Deployment guide, admin guide, security summary and limitations (`docs/`).
