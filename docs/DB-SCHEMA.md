@@ -10,7 +10,7 @@ Files:
 | `supabase/migrations/0002_seed_services.sql` | The 18 services from the current website |
 | `supabase/migrations/0003_grant_service_role.sql` | Restores the rights of the server-only service key |
 | `supabase/migrations/0004_admin_grants.sql` | Column and write grants for signed-in admins (RLS still limits rows) |
-| `supabase/migrations/0005_audited_grievance_update.sql` | **Prepared, not applied.** Adds `api_update_grievance()` so admin grievance edits are written to `audit_logs`. Needs owner approval before running |
+| `supabase/migrations/0005_audited_grievance_update.sql` | Adds `api_update_grievance()` so admin grievance edits are written to `audit_logs`. Applied in the Supabase SQL Editor on 2026-12-17 after owner approval |
 | `supabase/migrations/0001_init.down.sql` | Full rollback |
 | `.env.example` | The 5 environment variables the Worker needs |
 

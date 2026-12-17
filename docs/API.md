@@ -27,7 +27,7 @@ The live website is unchanged.
 | Input checks | JSON content-type only, 16 KB body limit, field length/regex checks, enum checks, UUID checks |
 | Error messages | Short codes only. No stack traces, no database detail, no secrets in logs |
 | Rate limits | In-memory per IP: slots 120/min, bookings 20/10 min, tracking 30/10 min, grievances 10/10 min, login 12/10 min. Best effort per Worker isolate; the database is the final guard |
-| Admin writes | Status, token and reschedule go through the audited database functions. Grievance edits use RLS (not yet in `audit_logs` — see Notes) |
+| Admin writes | Status, token, reschedule and grievance edits all go through audited database functions (`api_set_booking_status`, `api_issue_token`, `api_reschedule_booking`, `api_update_grievance`) |
 
 ## Public endpoints
 
@@ -59,7 +59,7 @@ Error codes: `INVALID_*`, `DATE_TOO_SOON`, `DATE_TOO_FAR`, `OFFICE_CLOSED`,
 | POST | `/api/admin/bookings/:id/reschedule` | `{date, slot}` — capacity checked — audited |
 | GET | `/api/admin/customers` | Filters: `q` (name or phone), `limit`, `offset`; includes booking count |
 | GET | `/api/admin/grievances` | Filter: `status`, `limit`, `offset` |
-| PATCH | `/api/admin/grievances/:id` | `{status?, admin_note?}`; sets `resolved_at` when resolved/closed/rejected |
+| PATCH | `/api/admin/grievances/:id` | `{status?, admin_note?}` — calls audited function `api_update_grievance()` (migration 0005); sets `resolved_at` when resolved/closed/rejected; writes `grievance.update` to `audit_logs` |
 | GET | `/api/admin/services` | All columns, including `private_fee` |
 | PATCH | `/api/admin/services/:id` | Whitelisted fields only (names, descriptions, fees, documents, active, order) |
 | GET | `/api/admin/settings` | `office_settings` (all columns), hours, holidays |
@@ -78,12 +78,14 @@ Error codes: `INVALID_*`, `DATE_TOO_SOON`, `DATE_TOO_FAR`, `OFFICE_CLOSED`,
 The temporary harness reads `.env` and serves `public/` as `ASSETS`.
 It is gitignored and not part of the deploy.
 
-## Test results (2026-12-16, local only)
+## Test results (2026-12-16, local only; re-run 2026-12-17 with migration 0005)
 
-**74 of 74 checks passed** against the real Supabase project, using the real
-Worker code under Bun at `127.0.0.1` with a temporary auth user and a
-temporary staff/owner admin row. All test data and the temporary user were
-deleted after the run.
+**The 74-check suite passed on 2026-12-16. On 2026-12-17 it was extended to
+78 checks (grievance audit log, note-only update, resolved_at) after migration
+0005 was applied by the owner, and all 78 passed.** The suite runs against the
+real Supabase project, using the real Worker code under Bun at `127.0.0.1`
+with a temporary auth user and a temporary staff/owner admin row. All test
+data and the temporary user were deleted after the run.
 
 - Static site: served, security headers on page and API (7 checks)
 - Public API: services (18, no private_fee), office config, slots, booking
@@ -95,9 +97,7 @@ deleted after the run.
 - Admin bookings: list with total and embedded data, search by reference /
   phone / name, detail with history, status, token issue + repeat, reschedule
   full -> 409, reschedule free -> 200, validation (19 checks)
-- Admin data: customers with search, grievances list/patch/filter, services
-  with private_fee + patch, settings read, staff 403 / owner 200, audit log,
-  stats, CSV report, logout (18 checks)
+- Admin data: customers with search, grievances list/patch/filter + audit row + note-only + resolved_at, services with private_fee + patch, settings read, staff 403 / owner 200, audit log, stats, CSV report, logout (21 checks; 78 checks in total after 4 grievance checks were added)
 - Rate limits: 429 after 30 track calls and after 12 login attempts (2 checks)
 - `worker.js` contains no service role key or its name (1 check)
 
@@ -106,13 +106,10 @@ After clean-up: 1 admin (Ramu, owner), 1 auth user, 0 bookings, 0 customers,
 
 ## Notes and limits
 
-- Grievance updates from the dashboard are not written to `audit_logs` yet,
-  because `authenticated` has no insert policy on `audit_logs`. Migration
-  `0005_audited_grievance_update.sql` is prepared to add an audited
-  `api_update_grievance()` function. It is **not applied** and `worker.js`
-  still uses the direct `PATCH` until the owner approves and runs it. After
-  that, `PATCH /api/admin/grievances/:id` will call the new function and write
-  `grievance.update` to `audit_logs`.
+- Grievance updates from the dashboard are written to `audit_logs` through
+  `api_update_grievance()` (migration `0005_audited_grievance_update.sql`,
+  applied by the owner in the Supabase SQL Editor on 2026-12-17). Each update
+  writes one `grievance.update` row with the actor and the changed fields.
 - Office hours and holidays are read-only in the API for now.
 - Rate limits are in-memory; with many Worker isolates the real limit is higher.
   The database unique keys and capacity lock still prevent duplicate rows and

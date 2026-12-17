@@ -701,30 +701,26 @@ async function adminGrievanceUpdate(ctx, env, request, id) {
   await requireAdmin(ctx, env);
   if (!UUID_RE.test(id)) throw new HttpError(400, "INVALID_ID");
   const body = await readJson(request);
-  const patch = {};
-  if ("status" in body) {
-    const status = s(body.status);
+  const hasStatus = "status" in body;
+  const setNote = "admin_note" in body;
+  if (!hasStatus && !setNote) throw new HttpError(400, "NO_FIELDS");
+  let status = null;
+  if (hasStatus) {
+    status = s(body.status);
     if (!GRIEVANCE_STATUSES.includes(status)) throw new HttpError(400, "INVALID_STATUS");
-    patch.status = status;
-    patch.resolved_at = ["resolved", "closed", "rejected"].includes(status)
-      ? new Date().toISOString()
-      : null;
   }
-  if ("admin_note" in body) {
-    const note = body.admin_note === null ? null : s(body.admin_note);
+  let note = null;
+  if (setNote) {
+    note = body.admin_note === null ? null : s(body.admin_note);
     if (note !== null && note.length > 2000) throw new HttpError(400, "NOTE_TOO_LONG");
-    patch.admin_note = note === "" ? null : note;
   }
-  if (!Object.keys(patch).length) throw new HttpError(400, "NO_FIELDS");
-  const r = await adminReq(ctx, env, `grievances?id=eq.${id}`, {
-    method: "PATCH",
-    body: patch,
-    prefer: "return=representation",
+  // Audited database function (migration 0005): updates and writes audit_logs in one transaction.
+  const r = await sb(env, "rpc/api_update_grievance", {
+    method: "POST",
+    token: ctx.token,
+    body: { p_grievance_id: id, p_status: status, p_admin_note: note, p_set_note: setNote },
   });
-  if (!r.ok) return json(ctx, { ok: false, error: "SERVER_ERROR" }, 502);
-  const row = Array.isArray(r.data) ? r.data[0] : null;
-  if (!row) throw new HttpError(404, "GRIEVANCE_NOT_FOUND");
-  return json(ctx, { ok: true, grievance: row });
+  return finishRpc(ctx, r);
 }
 
 async function adminServicesList(ctx, env) {

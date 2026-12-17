@@ -84,14 +84,16 @@ Eight tabs, all connected to the real API:
 - Each asynchronous tab has a guard so a slow response cannot overwrite a different tab.
 - Dynamic text is built with DOM nodes and `textContent` (no `innerHTML` with API data).
 
-## 4. Grievance audit fix (migration 0005, not applied yet)
+## 4. Grievance audit fix (migration 0005, applied)
 
 `supabase/migrations/0005_audited_grievance_update.sql` adds
 `public.api_update_grievance()`: an admin-only security definer function that
 updates the grievance and writes one `audit_logs` row (`grievance.update`) in
-the same transaction. It is prepared and committed, but **not run** on the
-database until the owner approves it. After approval, `worker.js` will call
-this function instead of the direct table `PATCH`.
+the same transaction. The owner approved and applied it in the Supabase SQL
+Editor on 2026-12-17. `worker.js` now calls this function for
+`PATCH /api/admin/grievances/:id`; the direct table `PATCH` is no longer used.
+The local API test confirms the audit row, actor, changed fields, note-only
+update and `resolved_at`.
 
 ## 5. Local run
 
@@ -107,7 +109,6 @@ The local harness and test scripts are in `.freebuff/` (gitignored).
 
 - Worker bindings: `SUPABASE_URL`, `SUPABASE_ANON_KEY`, existing `ASSETS`.
 - No service role key in the Worker or frontend.
-- After approval, apply migration 0005 in the Supabase SQL Editor and update
-  `worker.js` grievance update to use the new function.
+- Migration 0005 is applied. No further database changes are pending.
 - Existing security headers apply to all new static pages. Scripts are
   external files only (CSP `script-src 'self'`).

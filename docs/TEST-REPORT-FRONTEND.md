@@ -8,17 +8,19 @@ deployed. The live site and `main` branch were not touched.
 
 | Suite | Result |
 |---|---|
-| Existing API regression (`api-test.mjs`) | **74 / 74 PASS** |
-| Browser end-to-end (`e2e-test.mjs`, headless Chrome) | **43 / 43 PASS** |
+| Existing API regression (`api-test.mjs`) | **74 / 74 PASS**, then **78 / 78 PASS** after migration 0005 added 4 grievance audit checks |
+| Browser end-to-end (`e2e-test.mjs`, headless Chrome) | **43 / 43 PASS** (re-run after migration 0005, still 43 / 43) |
 
 Test data was deleted after each run. Final database state: 1 auth user
 (`lokeshanon680@gmail.com`), 1 admin (`Ramu`, owner), 0 bookings, 0 customers,
 0 grievances, 0 tokens, 0 appointments.
 
-> Note: migration `0005_audited_grievance_update.sql` is prepared but **not
-> applied**. The grievance update currently uses the existing RLS-protected
-> `PATCH` and is not yet written to `audit_logs` (see `docs/API.md`). This was
-> tested as-is; the audited path will be verified after owner approval.
+> Migration `0005_audited_grievance_update.sql` was approved by the owner and
+> applied in the Supabase SQL Editor on 2026-12-17. `worker.js` now calls the
+> audited `api_update_grievance()` function. The API suite was extended to 78
+> checks: grievance update writes `grievance.update` to `audit_logs` with the
+> actor and changed fields, note-only update works, and `resolved_at` is set
+> for `resolved`; all 78 pass. The browser suite was re-run: 43 / 43 pass.
 
 ## Browser test results (43 checks)
 
@@ -99,10 +101,12 @@ the test only and deleted afterwards). Booking test phone `9000000021`.
 
 ## API regression test
 
-The existing 74-check API test was rerun after the frontend changes (the
-Worker was unchanged): **74/74 pass**, covering public endpoints, admin auth,
-bookings, customers, grievances, services, settings, audit, stats, CSV and
-rate limits. See `docs/API.md`.
+The API test was run after the frontend changes: **74/74 pass**. After
+migration 0005 was applied, `worker.js` grievance update switched to the
+audited function and 4 checks were added; the suite then passed **78/78**,
+covering public endpoints, admin auth, bookings, customers, grievances
+(including `grievance.update` audit row, note-only update and `resolved_at`),
+services, settings, audit, stats, CSV and rate limits. See `docs/API.md`.
 
 ## Screenshots
 
@@ -129,5 +133,5 @@ All screenshots were captured from the local run in `docs/screenshots/`:
 - Deployment on Cloudflare/Freebuff (not allowed yet).
 - The real owner password/login (the test used a temporary admin user; the owner row was not modified).
 - Real email/SMS (the system does not send any).
-- Migration 0005 / audited grievance update (waiting for approval).
+- None for migration 0005: it is applied and tested.
 - Screen-reader testing; only keyboard focus styles and mobile width were checked.
