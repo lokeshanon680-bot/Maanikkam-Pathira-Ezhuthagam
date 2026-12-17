@@ -24,24 +24,33 @@
     </div>
     <div class="griev-wrap">
       <form class="card form" id="grievForm" novalidate>
-        <label for="grName">பெயர் *</label>
-        <input type="text" id="grName" required placeholder="முழுப் பெயர்">
-        <label for="grPhone">கைபேசி எண் *</label>
-        <input type="tel" id="grPhone" required pattern="[0-9]{10}" placeholder="10 இலக்க எண்">
+        <div class="grid2">
+          <div>
+            <label for="grName">பெயர் *</label>
+            <input type="text" id="grName" name="name" required maxlength="120" autocomplete="name" placeholder="முழுப் பெயர்">
+          </div>
+          <div>
+            <label for="grPhone">கைபேசி எண் *</label>
+            <input type="tel" id="grPhone" name="phone" required pattern="[0-9]{10}" maxlength="10" inputmode="numeric" autocomplete="tel" placeholder="10 இலக்க எண்">
+          </div>
+        </div>
         <label for="grType">புகார் வகை *</label>
-        <select id="grType" required>
+        <select id="grType" name="category" required>
           <option value="">தேர்ந்தெடுக்கவும்</option>
-          <option>சேவையில் தாமதம்</option>
-          <option>ஆவணம் தொடர்பான பிரச்சினை</option>
-          <option>கட்டணம் தொடர்பான புகார்</option>
-          <option>ஊழல் / நடத்தை புகார்</option>
-          <option>மற்றவை</option>
+          <option value="delay">சேவையில் தாமதம்</option>
+          <option value="document">ஆவணம் தொடர்பான பிரச்சினை</option>
+          <option value="fee">கட்டணம் தொடர்பான புகார்</option>
+          <option value="conduct">ஊழல் / நடத்தை புகார்</option>
+          <option value="other">மற்றவை</option>
         </select>
+        <label for="grRef">முன்பதிவு எண் (விருப்பம்)</label>
+        <input type="text" id="grRef" name="reference" placeholder="எ.கா: MPE-1A2B3C4D5E6F" maxlength="16" autocomplete="off" autocapitalize="characters" spellcheck="false">
         <label for="grMsg">புகார் விவரம் *</label>
-        <textarea id="grMsg" rows="4" required placeholder="என்ன நடந்தது என்பதைச் சுருக்கமாக எழுதுங்கள்"></textarea>
-        <p class="form-msg" id="grievMsg" role="alert"></p>
-        <button class="btn btn-primary" type="submit">புகாரைச் சமர்ப்பி</button>
+        <textarea id="grMsg" name="message" rows="4" required maxlength="2000" placeholder="என்ன நடந்தது என்பதைச் சுருக்கமாக எழுதுங்கள்"></textarea>
+        <p class="form-msg" id="grievMsg" role="alert" aria-live="polite"></p>
+        <button class="btn btn-primary" type="submit" id="grievBtn">புகாரைச் சமர்ப்பி</button>
         <p class="small muted">15 வேலை நாட்களில் பதில் வழங்கப்படும். புகார் எண்ணைச் சேமித்து வைக்கவும்.</p>
+        <div class="success-line" id="grResult" hidden aria-live="polite"></div>
       </form>
       <div class="card">
         <h3>முக்கிய குறிப்புகள்</h3>
@@ -61,6 +70,7 @@
 
 <script src="layout.js"></script>
 <script src="i18n.js"></script>
+<script src="api.js"></script>
 <script src="script.js"></script>
 </body>
 </html>

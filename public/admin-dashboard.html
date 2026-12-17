@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="ta">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<title>நிர்வாக டாஷ்போர்டு | மாணிக்கம் பத்திர எழுத்தகம்</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Tamil:wght@400;500;600;700&family=Noto+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="admin.css">
+</head>
+<body class="admin-body">
+<a href="#main" class="skip-link" data-ta="முதன்மை உள்ளடக்கத்திற்குச் செல்" data-en="Skip to main content">முதன்மை உள்ளடக்கத்திற்குச் செல்</a>
+
+<header class="admin-header">
+  <div class="wrap admin-header-in">
+    <a class="admin-brand" href="admin-dashboard.html">
+      <img src="assets/logo.webp" alt="மாணிக்கம் பத்திர எழுத்தகம் சின்னம்" data-ta-aria="மாணிக்கம் பத்திர எழுத்தகம் சின்னம்" data-en-aria="Maanikkam Pathira Ezhuthagam logo" width="38" height="38">
+      <span>
+        <b data-ta="மாணிக்கம் பத்திர எழுத்தகம்" data-en="Maanikkam Pathira Ezhuthagam">மாணிக்கம் பத்திர எழுத்தகம்</b>
+        <span data-ta="அலுவலக நிர்வாக டாஷ்போர்டு" data-en="Office administration dashboard">அலுவலக நிர்வாக டாஷ்போர்டு</span>
+      </span>
+    </a>
+    <div class="admin-header-actions">
+      <span class="admin-who">
+        <span id="whoName"></span>
+        <span id="whoRole" class="admin-role"></span>
+      </span>
+      <button type="button" id="langBtn" class="tool-btn">English</button>
+      <a class="admin-link-btn" href="index.html" data-ta="முதன்மை தளம்" data-en="Main site">முதன்மை தளம்</a>
+      <button type="button" id="logoutBtn" class="admin-link-btn" data-ta="வெளியேறு" data-en="Sign out">வெளியேறு</button>
+    </div>
+  </div>
+</header>
+
+<main id="main" class="admin-main">
+  <div class="wrap">
+    <nav class="admin-tabs" id="tabs" aria-label="நிர்வாக மெனு" data-ta-aria="நிர்வாக மெனு" data-en-aria="Admin menu"></nav>
+    <div id="view" aria-live="polite">
+      <div class="loading-box"><span class="spinner"></span><span data-ta="ஏற்றுகிறது…" data-en="Loading…">ஏற்றுகிறது…</span></div>
+    </div>
+  </div>
+</main>
+
+<footer class="site-foot">
+  <div class="foot-bottom">
+    <div class="wrap">
+      <span data-ta="© 2026 மாணிக்கம் பத்திர எழுத்தகம். அனைத்து உரிமைகளும் பாதுகாக்கப்பட்டவை." data-en="© 2026 Maanikkam Pathira Ezhuthagam. All rights reserved.">© 2026 மாணிக்கம் பத்திர எழுத்தகம். அனைத்து உரிமைகளும் பாதுகாக்கப்பட்டவை.</span>
+      <span data-ta="தனியார் ஆவண உதவி அலுவலகம் · அரசு இணையதளம் அல்ல" data-en="Private documentation assistance office · Not a government website">தனியார் ஆவண உதவி அலுவலகம் · அரசு இணையதளம் அல்ல</span>
+    </div>
+  </div>
+</footer>
+
+<script src="api.js"></script>
+<script src="admin-common.js"></script>
+<script src="admin-dashboard.js"></script>
+</body>
+</html>

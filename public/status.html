@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>நிலை அறிதல் | மாணிக்கம் பத்திர எழுத்தகம்</title>
-<meta name="description" content="முன்பதிவு டோக்கன் மூலம் நிலையை அறியுங்கள்.">
+<meta name="description" content="முன்பதிவு எண் மற்றும் கைபேசி எண்ணின் கடைசி 4 இலக்கங்கள் மூலம் நிலையை அறியுங்கள்.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Tamil:wght@400;500;600;700&family=Noto+Sans:wght@400;600;700&display=swap" rel="stylesheet">
@@ -20,12 +20,21 @@
   <div class="wrap narrow">
     <div class="sec-head left">
       <h2>முன்பதிவு நிலை அறிதல்</h2>
-      <p>உங்கள் டோக்கன் எண்ணை உள்ளிட்டு நிலையை அறியுங்கள்.</p>
+      <p>உங்கள் பதிவு எண் மற்றும் கைபேசி எண்ணின் கடைசி 4 இலக்கங்களை உள்ளிடவும்.</p>
     </div>
-    <form class="card form inline-form" id="statusForm">
-      <label for="statusToken" class="visually-hidden">டோக்கன் எண்</label>
-      <input type="text" id="statusToken" placeholder="எ.கா: SRO-2026-1042" style="text-transform:uppercase">
-      <button class="btn btn-primary" type="submit">நிலையைப் பார்</button>
+    <form class="card form" id="statusForm" novalidate>
+      <div class="grid2">
+        <div>
+          <label for="statusRef">பதிவு எண் *</label>
+          <input type="text" id="statusRef" name="reference" placeholder="எ.கா: MPE-1A2B3C4D5E6F" maxlength="16" autocomplete="off" autocapitalize="characters" spellcheck="false" required>
+        </div>
+        <div>
+          <label for="statusLast4">கைபேசி எண்ணின் கடைசி 4 இலக்கங்கள் *</label>
+          <input type="tel" id="statusLast4" name="last4" placeholder="4 இலக்கங்கள்" maxlength="4" inputmode="numeric" pattern="[0-9]{4}" autocomplete="off" required>
+        </div>
+      </div>
+      <p class="form-msg" id="statusMsg" role="alert" aria-live="polite"></p>
+      <button class="btn btn-primary" type="submit" id="statusBtn">நிலையைப் பார்</button>
     </form>
     <div class="card status-result" id="statusResult" aria-live="polite" hidden></div>
   </div>
@@ -36,6 +45,7 @@
 
 <script src="layout.js"></script>
 <script src="i18n.js"></script>
+<script src="api.js"></script>
 <script src="script.js"></script>
 </body>
 </html>

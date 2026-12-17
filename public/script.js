@@ -505,6 +505,42 @@ const svcFee = (s) => (isEn() ? EN.services[s.id].fee : s.fee);
 const svcDocs = (s) => (isEn() ? EN.services[s.id].docs : s.docs);
 const fmtDate = (d) => d.toLocaleDateString(isEn() ? "en-IN" : "ta-IN", { day: "2-digit", month: "short", year: "numeric" });
 const statusLabel = (s) => (isEn() ? EN.status[s] || s : s);
+const M = window.MPE;
+const api = (path, opts) => M.api(path, opts);
+const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+/* form messages: keep the last state so a language switch can repaint it */
+function paintMsg(el) {
+  if (!el) return;
+  const st = el._mp;
+  if (!st || !st.kind) { el.className = "form-msg"; el.textContent = ""; return; }
+  if (st.kind === "ok") {
+    el.className = "form-msg ok";
+    el.textContent = st.text ? (isEn() ? st.text.en : st.text.ta) : t("வெற்றி!", "Done!");
+  } else {
+    el.className = "form-msg err";
+    el.textContent = st.text ? (isEn() ? st.text.en : st.text.ta) : (isEn() ? "⚠️ " : "⚠️ ") + M.errText(st.code);
+  }
+}
+function setMsg(el, kind, code, text) {
+  if (!el) return;
+  el._mp = kind ? { kind, code: code || null, text: text || null } : null;
+  paintMsg(el);
+}
+function paintAllMsgs() {
+  ["#bookMsg", "#statusMsg", "#grievMsg"].forEach((sel) => { const el = $(sel); if (el && el._mp) paintMsg(el); });
+}
+function setLoading(btn, on, text) {
+  if (!btn) return;
+  if (on) {
+    btn.dataset.label = btn.textContent;
+    btn.disabled = true;
+    btn.textContent = text || t("காத்திருக்கவும்…", "Please wait…");
+  } else {
+    btn.disabled = false;
+    if (btn.dataset.label) btn.textContent = btn.dataset.label;
+  }
+}
 
 /* ---------------- header tools ---------------- */
 const on = (sel, ev, fn) => {
@@ -619,18 +655,10 @@ document.addEventListener("keydown", (e) => {
 const feeSelect = $("#feeService");
 
 function renderServiceOptions() {
-  const bkSel = $("#bkService");
-  const options = SERVICES.map((s) => `<option value="${s.id}">${svcName(s)}</option>`).join("");
-  if (feeSelect) {
-    const feeVal = feeSelect.value;
-    feeSelect.innerHTML = options;
-    if (feeVal) feeSelect.value = feeVal;
-  }
-  if (bkSel) {
-    const bkVal = bkSel.value;
-    bkSel.innerHTML = `<option value="">${t("சேவையைத் தேர்ந்தெடுக்கவும்", "Select a service")}</option>` + options;
-    if (bkVal) bkSel.value = bkVal;
-  }
+  if (!feeSelect) return;
+  const feeVal = feeSelect.value;
+  feeSelect.innerHTML = SERVICES.map((s) => `<option value="${esc(s.id)}">${esc(svcName(s))}</option>`).join("");
+  if (feeVal) feeSelect.value = feeVal;
 }
 renderServiceOptions();
 
@@ -679,121 +707,267 @@ on("#feeForm", "submit", (e) => {
 });
 
 /* ---------------- booking ---------------- */
-const BOOK_KEY = "sro_bookings";
-const minDate = new Date(Date.now() + 86400000);
-if ($("#bkDate")) $("#bkDate").min = minDate.toISOString().split("T")[0];
+const RECENT_KEY = "mpe_recent_bookings";
+let apiServices = [];
+let bookServiceInit = false;
+let slotHintText = null;
+let lastTicket = null;
+let idem = null;
 
-/* service chosen on the services page */
-const svcParam = new URLSearchParams(location.search).get("service");
-if (svcParam && $("#bkService") && SERVICES.some((s) => s.id === svcParam)) {
-  $("#bkService").value = svcParam;
+function getRecent() {
+  try {
+    const a = JSON.parse(localStorage.getItem(RECENT_KEY));
+    return Array.isArray(a) ? a.filter((x) => x && typeof x.reference === "string") : [];
+  } catch { return []; }
 }
-
-function makeToken() {
-  const n = Math.floor(1000 + Math.random() * 9000);
-  return `SRO-${today.getFullYear()}-${n}`;
+function saveRecent(item) {
+  const list = getRecent().filter((x) => x.reference !== item.reference);
+  list.unshift(item);
+  try { localStorage.setItem(RECENT_KEY, JSON.stringify(list.slice(0, 10))); } catch {}
 }
-
-function renderMyBookings() {
-  const list = store.get(BOOK_KEY, []);
-  const el = $("#myBookings");
-  if (!el) return;
-  if (!list.length) {
-    el.innerHTML = `<li class="muted">${t("இன்னும் முன்பதிவு இல்லை.", "No bookings yet.")}</li>`;
+function paintHint() {
+  const hint = $("#slotHint");
+  if (hint) hint.textContent = slotHintText ? t(slotHintText.ta, slotHintText.en) : "";
+}
+function repaintBookingSelect() {
+  const bkSel = $("#bkService");
+  if (!bkSel || !apiServices.length) return;
+  const val = bkSel.value;
+  bkSel.innerHTML = `<option value="">${esc(t("சேவையைத் தேர்ந்தெடுக்கவும்", "Select a service"))}</option>` +
+    apiServices.map((s) => `<option value="${esc(s.code)}">${esc(isEn() ? s.name_en : s.name_ta)}</option>`).join("");
+  bkSel.value = val;
+}
+async function initBookingPage() {
+  const bkSel = $("#bkService");
+  const dateInput = $("#bkDate");
+  if (!bkSel) return;
+  bookServiceInit = true;
+  try {
+    const d = await api("/api/services");
+    apiServices = d.services || [];
+  } catch (e) {
+    apiServices = [];
+    setMsg($("#bookMsg"), "err", e.code);
+  }
+  if (!apiServices.length) {
+    bkSel.disabled = true;
+    bkSel.innerHTML = `<option value="">${esc(t("சேவை இல்லை", "No service available"))}</option>`;
+  } else {
+    bkSel.disabled = false;
+    const wanted = (new URLSearchParams(location.search).get("service") || bkSel.value || "").toLowerCase();
+    bkSel.innerHTML = `<option value="">${esc(t("சேவையைத் தேர்ந்தெடுக்கவும்", "Select a service"))}</option>` +
+      apiServices.map((s) => `<option value="${esc(s.code)}">${esc(isEn() ? s.name_en : s.name_ta)}</option>`).join("");
+    if (wanted && apiServices.some((s) => s.code === wanted)) bkSel.value = wanted;
+  }
+  if (dateInput) {
+    try {
+      const off = await api("/api/office");
+      const o = off.office || {};
+      const notice = Number.isInteger(o.booking_notice_days) ? o.booking_notice_days : 1;
+      const max = Number.isInteger(o.max_days_ahead) ? o.max_days_ahead : 30;
+      dateInput.min = M.istToday(notice);
+      dateInput.max = M.istToday(max);
+    } catch {
+      dateInput.min = M.istToday(1);
+      dateInput.max = M.istToday(30);
+    }
+  }
+  if (dateInput && dateInput.value) loadSlots();
+}
+async function loadSlots() {
+  const sel = $("#bkSlot");
+  const dateInput = $("#bkDate");
+  if (!sel || !dateInput) return;
+  const date = dateInput.value;
+  slotHintText = null;
+  paintHint();
+  if (!date) {
+    sel.disabled = true;
+    sel.innerHTML = `<option value="">${esc(t("முதலில் தேதியைத் தேர்ந்தெடுக்கவும்", "Choose a date first"))}</option>`;
     return;
   }
-  el.innerHTML = list.slice().reverse().map((b) => {
-    const s = SERVICES.find((x) => x.id === b.service);
-    return `<li><span><b>${b.token}</b><br><span class="muted">${s ? svcName(s) : ""} · ${b.date} · ${b.slot}</span></span>
-      <span class="status-badge" style="align-self:center">${statusLabel(b.status)}</span></li>`;
+  sel.disabled = true;
+  sel.innerHTML = `<option value="">${esc(t("ஏற்றுகிறது…", "Loading…"))}</option>`;
+  try {
+    const d = await api("/api/slots", { method: "POST", body: { date } });
+    if (!d.is_open) {
+      sel.innerHTML = `<option value="">${esc(t("அன்று முன்பதிவு இல்லை", "No booking on that day"))}</option>`;
+      slotHintText = { ta: "இந்த நாளில் அலுவலகம் மூடப்பட்டுள்ளது அல்லது முன்பதிவு தொடங்கவில்லை. வேறு தேதியைத் தேர்ந்தெடுக்கவும்.", en: "The office is closed or booking is not open for this date. Pick another date." };
+      paintHint();
+      return;
+    }
+    const open = (d.slots || []).filter((s) => s.remaining > 0);
+    if (!open.length) {
+      sel.innerHTML = `<option value="">${esc(t("அனைத்து நேரங்களும் நிரம்பியுள்ளன", "All slots are full"))}</option>`;
+      slotHintText = { ta: "இந்த நாளில் அனைத்து நேரங்களும் நிரம்பியுள்ளன. வேறு தேதியைத் தேர்ந்தெடுக்கவும்.", en: "All slots are full on this date. Pick another date." };
+      paintHint();
+      return;
+    }
+    sel.disabled = false;
+    sel.innerHTML = `<option value="">${esc(t("தேர்ந்தெடுக்கவும்", "Select"))}</option>` +
+      open.map((s) => `<option value="${esc(s.slot)}">${esc(s.slot)} · ${esc(t("மீதம்", "left"))}: ${esc(s.remaining)}</option>`).join("");
+  } catch (e) {
+    sel.innerHTML = `<option value="">${esc(M.errText(e.code))}</option>`;
+  }
+}
+function paintTicket() {
+  const box = $("#ticketBox");
+  if (!box || !lastTicket) return;
+  const d = lastTicket;
+  const svc = isEn() ? (d.service_en || "") : (d.service_ta || "");
+  $("#ticketToken").textContent = d.reference;
+  $("#ticketList").innerHTML = `
+    <li><b>${esc(t("பெயர்:", "Name:"))}</b> ${esc(d.name || "")}</li>
+    <li><b>${esc(t("சேவை:", "Service:"))}</b> ${esc(svc)}</li>
+    <li><b>${esc(t("தேதி:", "Date:"))}</b> ${esc(M.fmtDate(d.date))}</li>
+    <li><b>${esc(t("நேரம்:", "Time:"))}</b> ${esc(d.slot)}</li>
+    <li><b>${esc(t("நிலை:", "Status:"))}</b> ${esc(M.bookingStatus(d.status || "received"))}</li>
+    <li><b>${esc(t("இடம்:", "Place:"))}</b> ${esc(t("மாணிக்கம் பத்திர எழுத்தகம், கள்ளக்குறிச்சி", "Maanikkam Pathira Ezhuthagam, Kallakurichi"))}</li>`;
+  const link = $("#ticketTrack");
+  if (link) link.href = "status.html?ref=" + encodeURIComponent(d.reference);
+}
+function renderMyBookings() {
+  const el = $("#myBookings");
+  if (!el) return;
+  const list = getRecent();
+  if (!list.length) {
+    el.innerHTML = `<li class="muted">${esc(t("இன்னும் முன்பதிவு இல்லை.", "No bookings yet."))}</li>`;
+    return;
+  }
+  el.innerHTML = list.map((b) => {
+    const svc = isEn() ? (b.service_en || "") : (b.service_ta || "");
+    return `<li><span><a href="status.html?ref=${encodeURIComponent(b.reference)}"><b>${esc(b.reference)}</b></a><br><span class="muted">${esc(svc)} · ${esc(M.fmtDate(b.date))} · ${esc(b.slot)}</span></span>
+      <span class="status-badge" style="align-self:center">${esc(M.bookingStatus(b.status || "received"))}</span></li>`;
   }).join("");
 }
-
-on("#bookForm", "submit", (e) => {
+on("#bookForm", "submit", async (e) => {
   e.preventDefault();
   const name = $("#bkName").value.trim();
   const phone = $("#bkPhone").value.trim();
   const service = $("#bkService").value;
   const date = $("#bkDate").value;
   const slot = $("#bkSlot").value;
+  const note = $("#bkNote").value.trim();
   const msg = $("#bookMsg");
+  const btn = $("#bookBtn");
 
-  const fail = (m) => { msg.className = "form-msg err"; msg.textContent = "⚠️ " + m; };
+  if (name.length < 3) return setMsg(msg, "err", "CLIENT_NAME");
+  if (!/^[6-9]\d{9}$/.test(phone)) return setMsg(msg, "err", "CLIENT_PHONE");
+  if (!service) return setMsg(msg, "err", "CLIENT_SERVICE");
+  if (!date) return setMsg(msg, "err", "CLIENT_DATE");
+  if (!slot) return setMsg(msg, "err", "CLIENT_SLOT");
 
-  if (name.length < 3) return fail(t("சரியான பெயரை உள்ளிடவும்.", "Enter a valid name."));
-  if (!/^[6-9]\d{9}$/.test(phone)) return fail(t("10 இலக்க சரியான கைபேசி எண்ணை உள்ளிடவும்.", "Enter a valid 10-digit mobile number."));
-  if (!service) return fail(t("சேவையைத் தேர்ந்தெடுக்கவும்.", "Select a service."));
-  if (!date) return fail(t("தேதியைத் தேர்ந்தெடுக்கவும்.", "Select a date."));
-  if (slot === "") return fail(t("நேரத்தைத் தேர்ந்தெடுக்கவும்.", "Select a time."));
-
-  const booking = {
-    token: makeToken(), name, phone, service, slot, status: "உறுதிசெய்யப்பட்டது",
-    date: fmtDate(new Date(date + "T00:00:00")),
-    note: $("#bkNote").value.trim(),
-    created: new Date().toISOString()
-  };
-  const all = store.get(BOOK_KEY, []);
-  all.push(booking);
-  store.set(BOOK_KEY, all);
-
-  msg.className = "form-msg ok";
-  msg.textContent = t("✅ முன்பதிவு வெற்றி! கீழே டோக்கன் எண் உள்ளது.", "✅ Booking made! Your token number is below.");
-  const s = SERVICES.find((x) => x.id === service);
-  $("#ticketToken").textContent = booking.token;
-  $("#ticketList").innerHTML = `
-    <li><b>${t("பெயர்:", "Name:")}</b> ${name}</li>
-    <li><b>${t("சேவை:", "Service:")}</b> ${s ? svcName(s) : service}</li>
-    <li><b>${t("தேதி:", "Date:")}</b> ${booking.date}</li>
-    <li><b>${t("நேரம்:", "Time:")}</b> ${slot}</li>
-    <li><b>${t("இடம்:", "Place:")}</b> ${t("மாணிக்கம் பத்திர எழுத்தகம், கள்ளக்குறிச்சி", "Maanikkam Pathira Ezhuthagam, Kallakurichi")}</li>`;
-  $("#ticketBox").hidden = false;
-  $("#bookForm").reset();
-  renderMyBookings();
-  $("#ticketBox").scrollIntoView({ behavior: "smooth", block: "center" });
+  const body = { name, phone, service_code: service, date, slot, note: note || null };
+  const bodyKey = JSON.stringify(body);
+  if (!idem || idem.key !== bodyKey) {
+    idem = { key: bodyKey, value: "web-" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 10) };
+  }
+  setLoading(btn, true, t("சமர்ப்பிக்கிறது…", "Submitting…"));
+  setMsg(msg, "", "");
+  try {
+    const d = await api("/api/bookings", { method: "POST", body: { ...body, idempotency: idem.value } });
+    idem = null;
+    lastTicket = { ...d, name };
+    saveRecent({ reference: d.reference, service_ta: d.service_ta || "", service_en: d.service_en || "", date: d.date, slot: d.slot, status: d.status || "received" });
+    paintTicket();
+    $("#ticketBox").hidden = false;
+    renderMyBookings();
+    setMsg(msg, "ok", null, d.duplicate
+      ? { ta: `✅ இந்த முன்பதிவு ஏற்கனவே உள்ளது. பதிவு எண்: ${d.reference}`, en: `✅ This booking already exists. Reference: ${d.reference}` }
+      : { ta: "✅ முன்பதிவு பெறப்பட்டது. கீழே உள்ள பதிவு எண்ணைச் சேமிக்கவும்.", en: "✅ Booking received. Save the reference number shown below." });
+    $("#bookForm").reset();
+    $("#bkSlot").disabled = true;
+    $("#bkSlot").innerHTML = `<option value="">${esc(t("முதலில் தேதியைத் தேர்ந்தெடுக்கவும்", "Choose a date first"))}</option>`;
+    slotHintText = null;
+    paintHint();
+    if (bookServiceInit) repaintBookingSelect();
+    $("#ticketBox").scrollIntoView({ behavior: "smooth", block: "center" });
+  } catch (err) {
+    setMsg(msg, "err", err.code);
+    if (err.code === "SLOT_FULL") loadSlots();
+  } finally {
+    setLoading(btn, false);
+  }
 });
-
+on("#bkDate", "change", loadSlots);
+on("#bkService", "change", () => setMsg($("#bookMsg"), "", ""));
 on("#ticketPrint", "click", () => window.print());
 on("#clearBookings", "click", () => {
-  if (!store.get(BOOK_KEY, []).length) return;
-  if (confirm(t("உங்கள் அனைத்து முன்பதிவுகளையும் நீக்கவா?", "Remove all your bookings?"))) {
-    store.set(BOOK_KEY, []);
-    $("#ticketBox").hidden = true;
+  if (!getRecent().length) return;
+  if (confirm(t("இந்தச் சாதனத்தின் சமீபத்திய முன்பதிவுகள் பட்டியலை அழிக்கவா? (அலுவலகப் பதிவுகள் அழிக்கப்படாது.)", "Clear the recent bookings list on this device? (Office records are not deleted.)"))) {
+    try { localStorage.removeItem(RECENT_KEY); } catch {}
     renderMyBookings();
   }
 });
 
 /* ---------------- status ---------------- */
-on("#statusForm", "submit", (e) => {
-  e.preventDefault();
-  const code = $("#statusToken").value.trim().toUpperCase();
+let lastTrack = null;
+let statusErr = null;
+const TRACK_STEPS = [
+  { key: "received", ta: "பெறப்பட்டது", en: "Received" },
+  { key: "pending_confirmation", ta: "சரிபார்ப்பு", en: "Checking" },
+  { key: "confirmed", ta: "உறுதிசெய்தது", en: "Confirmed" },
+  { key: "in_progress", ta: "நடைபெறுகிறது", en: "In progress" },
+  { key: "documents_preparation", ta: "ஆவணம்", en: "Documents" },
+  { key: "ready_for_collection", ta: "தயார்", en: "Ready" },
+  { key: "completed", ta: "நிறைவு", en: "Completed" },
+];
+function renderStatusResult() {
   const box = $("#statusResult");
-  const all = store.get(BOOK_KEY, []);
-  const b = all.find((x) => x.token.toUpperCase() === code);
+  const msg = $("#statusMsg");
+  if (!box) return;
+  if (!lastTrack && !statusErr) {
+    box.hidden = true;
+    box.innerHTML = "";
+    return;
+  }
+  if (statusErr) {
+    setMsg(msg, "err", statusErr);
+    box.hidden = true;
+    box.innerHTML = "";
+    return;
+  }
   box.hidden = false;
-
-  if (!code) {
-    box.innerHTML = `<p class="form-msg err" style="margin:0">${t("டோக்கன் எண்ணை உள்ளிடவும்.", "Enter a token number.")}</p>`;
-    return;
-  }
-  if (!b) {
-    box.innerHTML = `<p class="form-msg err" style="margin:0">${t("இந்த டோக்கன் எண் கிடைக்கவில்லை. சரியாக உள்ளிட்டீர்களா எனப் பார்க்கவும்.", "This token number was not found. Check that you typed it correctly.")}</p>
-      <p class="small muted" style="margin-top:8px">${t("குறிப்பு: இந்த மாதிரி தளத்தில் உங்கள் browser-ல் முன்பதிவு செய்த டோக்கன்கள் மட்டுமே தெரியும்.", "Note: in this demo site, you can only see tokens booked in your own browser.")}</p>`;
-    return;
-  }
-  const s = SERVICES.find((x) => x.id === b.service);
+  setMsg(msg, "", "");
+  const d = lastTrack;
+  const idx = TRACK_STEPS.findIndex((st) => st.key === d.status);
+  const svc = isEn() ? d.service_en : d.service_ta;
+  const instr = isEn() ? d.instructions_en : d.instructions_ta;
   box.innerHTML = `
-    <h3 style="margin-top:0">${b.token} <span class="status-badge">${statusLabel(b.status)}</span></h3>
-    <div class="fee-row"><span>${t("விண்ணப்பதாரர்", "Applicant")}</span><b>${b.name}</b></div>
-    <div class="fee-row"><span>${t("சேவை", "Service")}</span><b>${s ? svcName(s) : b.service}</b></div>
-    <div class="fee-row"><span>${t("முன்பதிவு தேதி", "Booked date")}</span><b>${b.date} · ${b.slot}</b></div>
-    <div class="track">
-      <div class="done">${t("விண்ணப்பம் பெறப்பட்டது", "Application received")}</div>
-      <div class="done">${t("ஆவணம் சரிபார்ப்பு", "Document check")}</div>
-      <div class="now">${t("பதிவு நடைபெறுகிறது", "Registration in progress")}</div>
-      <div>${t("சான்று வழங்கப்பட்டது", "Certificate issued")}</div>
-    </div>
-    <p class="small muted" style="margin:14px 0 0">${t("மதிப்பிடப்பட்ட நிறைவு:", "Estimated completion:")} ${b.date}. ${t("மேலும் தகவலுக்கு அலுவலகத்தைத் தொடர்பு கொள்ளவும்.", "Contact the office for more information.")}</p>`;
+    <h3 style="margin-top:0">${esc(d.reference)} <span class="status-badge">${esc(M.bookingStatus(d.status))}</span></h3>
+    <div class="fee-row"><span>${esc(t("விண்ணப்பதாரர்", "Applicant"))}</span><b>${esc(t("பாதுகாப்பாக மறைக்கப்பட்டது", "Kept private"))}</b></div>
+    <div class="fee-row"><span>${esc(t("சேவை", "Service"))}</span><b>${esc(svc)}</b></div>
+    <div class="fee-row"><span>${esc(t("முன்பதிவு தேதி", "Booked date"))}</span><b>${esc(M.fmtDate(d.date))} · ${esc(d.slot)}</b></div>
+    <div class="fee-row"><span>${esc(t("பதிவு செய்த நேரம்", "Booked on"))}</span><b>${esc(M.fmtDateTime(d.booked_on))}</b></div>
+    ${idx >= 0 ? `<div class="track">${TRACK_STEPS.map((st, i) => `<div class="${i < idx ? "done" : i === idx ? "now" : ""}">${esc(t(st.ta, st.en))}</div>`).join("")}</div>` : `<p class="small muted" style="margin-top:12px">${esc(t("இந்த முன்பதிவு ரத்து செய்யப்பட்டுள்ளது. மேலும் தகவலுக்கு அலுவலகத்தைத் தொடர்பு கொள்ளவும்.", "This booking is cancelled. Contact the office for more details."))}</p>`}
+    ${instr ? `<p class="small muted" style="margin:14px 0 0"><b>${esc(t("குறிப்பு:", "Note:"))}</b> ${esc(instr)}</p>` : ""}
+    <p class="small muted" style="margin:10px 0 0">${esc(t("மேலும் தகவலுக்கு அலுவலகத்தைத் தொடர்பு கொள்ளவும்.", "Contact the office for more information."))}</p>`;
+}
+on("#statusForm", "submit", async (e) => {
+  e.preventDefault();
+  const ref = $("#statusRef").value.trim().toUpperCase();
+  const last4 = $("#statusLast4").value.trim();
+  const msg = $("#statusMsg");
+  const btn = $("#statusBtn");
+  if (!/^MPE-[A-F0-9]{12}$/.test(ref)) { lastTrack = null; statusErr = "CLIENT_REF"; renderStatusResult(); return; }
+  if (!/^[0-9]{4}$/.test(last4)) { lastTrack = null; statusErr = "CLIENT_LAST4"; renderStatusResult(); return; }
+  setLoading(btn, true, t("தேடுகிறது…", "Checking…"));
+  try {
+    const d = await api("/api/track", { method: "POST", body: { reference: ref, last4 } });
+    lastTrack = d;
+    statusErr = null;
+  } catch (err) {
+    lastTrack = null;
+    statusErr = err.code;
+  } finally {
+    setLoading(btn, false);
+  }
+  renderStatusResult();
+  const box = $("#statusResult");
+  if (box && !box.hidden) box.scrollIntoView({ behavior: "smooth", block: "nearest" });
 });
+const refParam = new URLSearchParams(location.search).get("ref");
+if (refParam && $("#statusRef")) $("#statusRef").value = refParam.trim().toUpperCase();
 
 /* ---------------- downloads ---------------- */
 function renderDownloads() {
@@ -817,8 +991,8 @@ function demoDownload(f) {
   const i = FORMS.indexOf(f);
   const name = isEn() ? EN.forms[i] : f.name;
   const text = isEn()
-    ? `${name} (${f.code})\nMaanikkam Pathira Ezhuthagam, Kallakurichi\n\nThis is a sample form. Get the official government form from tnreginet.gov.in.\n\n1. Applicant name: ____________________\n2. Address: ____________________\n3. Aadhaar number: ____________________\n4. Mobile: ____________________\n5. Service details: ____________________\n\nSignature: ____________________\nDate: ____________________\n`
-    : `${f.name} (${f.code})\nமாணிக்கம் பத்திர எழுத்தகம், கள்ளக்குறிச்சி\n\nஇது ஒரு மாதிரி படிவம். அதிகாரப்பூர்வ அரசுப் படிவத்தை tnreginet.gov.in இணையதளத்தில் பெறவும்.\n\n1. விண்ணப்பதாரர் பெயர்: ____________________\n2. முகவரி: ____________________\n3. ஆதார் எண்: ____________________\n4. கைபேசி: ____________________\n5. சேவை விவரம்: ____________________\n\nகையொப்பம்: ____________________\nதேதி: ____________________\n`;
+    ? `${name} (${f.code})\nMaanikkam Pathira Ezhuthagam, Kallakurichi\n\nThis is a sample form. Get the official government form from tnreginet.gov.in.\n\n1. Applicant name: ____________________\n2. Address: ____________________\n3. Service type: ____________________\n4. Mobile: ____________________\n5. Service details: ____________________\n\nSignature: ____________________\nDate: ____________________\n`
+    : `${f.name} (${f.code})\nமாணிக்கம் பத்திர எழுத்தகம், கள்ளக்குறிச்சி\n\nஇது ஒரு மாதிரி படிவம். அதிகாரப்பூர்வ அரசுப் படிவத்தை tnreginet.gov.in இணையதளத்தில் பெறவும்.\n\n1. விண்ணப்பதாரர் பெயர்: ____________________\n2. முகவரி: ____________________\n3. சேவை வகை: ____________________\n4. கைபேசி: ____________________\n5. சேவை விவரம்: ____________________\n\nகையொப்பம்: ____________________\nதேதி: ____________________\n`;
   const blob = new Blob([text], { type: "text/plain;charset=utf-8" });
   const a = document.createElement("a");
   a.href = URL.createObjectURL(blob);
@@ -847,40 +1021,63 @@ function renderFaq() {
 }
 
 /* ---------------- grievance ---------------- */
-const GR_KEY = "sro_grievances";
-on("#grievForm", "submit", (e) => {
+let lastGriev = null;
+function paintGrievResult() {
+  const box = $("#grResult");
+  if (!box) return;
+  if (!lastGriev) { box.hidden = true; box.textContent = ""; return; }
+  box.hidden = false;
+  box.innerHTML = `<b>${esc(t("உங்கள் புகார் எண்:", "Your grievance number:"))}</b> <span class="ref">${esc(lastGriev.reference)}</span><br><span class="small">${esc(t("நிலை:", "Status:"))} ${esc(M.grievanceStatus(lastGriev.status))} · ${esc(t("15 வேலை நாட்களில் பதில் வழங்கப்படும். இந்த எண்ணைச் சேமித்து வைக்கவும்.", "You will get a reply within 15 working days. Save this number."))}</span>`;
+}
+on("#grievForm", "submit", async (e) => {
   e.preventDefault();
   const name = $("#grName").value.trim();
   const phone = $("#grPhone").value.trim();
-  const type = $("#grType").value;
-  const text = $("#grMsg").value.trim();
+  const category = $("#grType").value;
+  const reference = $("#grRef").value.trim().toUpperCase();
+  const message = $("#grMsg").value.trim();
   const msg = $("#grievMsg");
-  const fail = (m) => { msg.className = "form-msg err"; msg.textContent = "⚠️ " + m; };
-
-  if (name.length < 3) return fail(t("சரியான பெயரை உள்ளிடவும்.", "Enter a valid name."));
-  if (!/^[6-9]\d{9}$/.test(phone)) return fail(t("10 இலக்க சரியான கைபேசி எண்ணை உள்ளிடவும்.", "Enter a valid 10-digit mobile number."));
-  if (!type) return fail(t("புகார் வகையைத் தேர்ந்தெடுக்கவும்.", "Select a grievance type."));
-  if (text.length < 10) return fail(t("புகார் விவரத்தைக் குறைந்தது 10 எழுத்துகளில் எழுதவும்.", "Write at least 10 characters about the grievance."));
-
-  const id = "GR-" + today.getFullYear() + "-" + Math.floor(100 + Math.random() * 900);
-  const all = store.get(GR_KEY, []);
-  all.push({ id, name, phone, type, text, date: new Date().toISOString() });
-  store.set(GR_KEY, all);
-
-  msg.className = "form-msg ok";
-  msg.textContent = t(`✅ புகார் பதிவு செய்யப்பட்டது. உங்கள் புகார் எண்: ${id}. 15 வேலை நாட்களில் பதில் வழங்கப்படும்.`, `✅ Grievance registered. Your grievance number is ${id}. You will get a reply within 15 working days.`);
-  $("#grievForm").reset();
+  const btn = $("#grievBtn");
+  if (name.length < 3) return setMsg(msg, "err", "CLIENT_NAME");
+  if (!/^[6-9]\d{9}$/.test(phone)) return setMsg(msg, "err", "CLIENT_PHONE");
+  if (!category) return setMsg(msg, "err", "CLIENT_CATEGORY");
+  if (reference && !/^MPE-[A-F0-9]{12}$/.test(reference)) return setMsg(msg, "err", "CLIENT_REF");
+  if (message.length < 10) return setMsg(msg, "err", "CLIENT_MESSAGE");
+  setLoading(btn, true, t("சமர்ப்பிக்கிறது…", "Submitting…"));
+  setMsg(msg, "", "");
+  try {
+    const d = await api("/api/grievances", { method: "POST", body: { name, phone, category, message, reference: reference || null } });
+    lastGriev = { reference: d.reference, status: d.status || "open" };
+    setMsg(msg, "ok", null, { ta: "✅ புகார் பதிவு செய்யப்பட்டது.", en: "✅ Grievance registered." });
+    paintGrievResult();
+    $("#grievForm").reset();
+  } catch (err) {
+    setMsg(msg, "err", err.code);
+  } finally {
+    setLoading(btn, false);
+  }
 });
+const grRefParam = new URLSearchParams(location.search).get("ref");
+if (grRefParam && $("#grRef")) $("#grRef").value = grRefParam.trim().toUpperCase();
 
 /* ---------------- init ---------------- */
 function renderAll() {
   renderFilters();
   renderServices();
   renderServiceOptions();
+  if (bookServiceInit) {
+    repaintBookingSelect();
+    paintHint();
+    paintTicket();
+  }
   renderMyBookings();
   renderDownloads();
   renderNotices();
   renderFaq();
+  paintAllMsgs();
+  renderStatusResult();
+  paintGrievResult();
 }
 window.SRO_RENDER = renderAll;
+if ($("#bkService")) initBookingPage();
 renderAll();

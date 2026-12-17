@@ -107,8 +107,12 @@ After clean-up: 1 admin (Ramu, owner), 1 auth user, 0 bookings, 0 customers,
 ## Notes and limits
 
 - Grievance updates from the dashboard are not written to `audit_logs` yet,
-  because `authenticated` has no insert policy on `audit_logs`. A small
-  migration can add an audited function for this later.
+  because `authenticated` has no insert policy on `audit_logs`. Migration
+  `0005_audited_grievance_update.sql` is prepared to add an audited
+  `api_update_grievance()` function. It is **not applied** and `worker.js`
+  still uses the direct `PATCH` until the owner approves and runs it. After
+  that, `PATCH /api/admin/grievances/:id` will call the new function and write
+  `grievance.update` to `audit_logs`.
 - Office hours and holidays are read-only in the API for now.
 - Rate limits are in-memory; with many Worker isolates the real limit is higher.
   The database unique keys and capacity lock still prevent duplicate rows and

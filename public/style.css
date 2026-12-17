@@ -160,7 +160,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--blue);box-shadow:0 0 
 .status-result{margin-top:18px}
 .status-badge{display:inline-block;padding:4px 12px;border-radius:999px;font-size:.8rem;font-weight:600;background:#e7f4ec;color:var(--green)}
 .track{display:flex;gap:0;margin-top:18px;flex-wrap:wrap}
-.track div{flex:1;min-width:110px;text-align:center;font-size:.78rem;color:var(--muted);position:relative;padding-top:26px}
+.track div{flex:1 1 0;min-width:86px;text-align:center;font-size:.7rem;line-height:1.3;color:var(--muted);position:relative;padding:26px 3px 0;overflow-wrap:anywhere}
 .track div::before{content:"";position:absolute;top:8px;left:50%;transform:translateX(-50%);width:14px;height:14px;border-radius:50%;background:#d5dde9}
 .track div.done::before{background:var(--green)}
 .track div.now::before{background:var(--saffron);box-shadow:0 0 0 4px rgba(244,180,0,.25)}
@@ -264,6 +264,7 @@ html.hc .svc,html.hc .card,html.hc .dl,html.hc .steps li,html.hc .notice-list li
   .grid2{grid-template-columns:1fr}
   .hero-stats{gap:18px}
   .inline-form{flex-direction:column;align-items:stretch}
+  .track div{min-width:76px;font-size:.64rem}
   .topbar-in{justify-content:center;text-align:center}
   .notification-list li{flex-direction:column}
   .foot-in{grid-template-columns:1fr}

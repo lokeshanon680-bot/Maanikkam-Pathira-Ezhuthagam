@@ -11,6 +11,23 @@
   /* static text: Tamil (normalised) -> English */
   const DICT = {
     "* கட்டாயம் நிரப்ப வேண்டியவை. முன்பதிவு செய்த தேதிக்கு 15 நிமிடம் முன்பாக வரவும்.": "* Required fields. Please arrive 15 minutes before your booked slot.",
+    "* கட்டாயம் நிரப்ப வேண்டியவை. முன்பதிவு செய்த தேதிக்கு 15 நிமிடம் முன்பாக வரவும். முன்பதிவு இலவசம்.": "* Required fields. Please arrive 15 minutes before your booked slot. Booking is free.",
+    "ஆன்லைன் முன்பதிவு": "Online Booking",
+    "சேவை, தேதி, நேரம் தேர்ந்தெடுத்து முன்பதிவு செய்யுங்கள். உங்களுக்கு ஒரு பதிவு எண் வழங்கப்படும்.": "Choose a service, date and time to book. You will get a booking reference.",
+    "உங்கள் பதிவு எண்": "Your booking reference",
+    "✅ முன்பதிவு பெறப்பட்டது": "✅ Booking received",
+    "நிலையைப் பார்க்க": "Check status",
+    "இந்தப் பதிவு எண்ணைச் சேமித்து வைக்கவும். அதைக் கொண்டு “நிலை அறிதல்” பகுதியில் நிலையைப் பார்க்கலாம்.": "Save this booking reference. Use it to check the status in the “Check Status” section.",
+    "சமீபத்திய முன்பதிவுகள் (இந்தச் சாதனம்)": "Recent bookings (this device)",
+    "இது இந்த browser-ல் மட்டுமே சேமிக்கப்படும். உண்மையான தரவு அலுவலக சேவையில் உள்ளது.": "This is saved only in this browser. The real records are kept in the office service.",
+    "பட்டியலை அழி": "Clear list",
+    "ஏற்றுகிறது…": "Loading…",
+    "முதலில் தேதியைத் தேர்ந்தெடுக்கவும்": "Choose a date first",
+    "முன்பதிவு நிலை அறிதல்": "Check Booking Status",
+    "உங்கள் பதிவு எண் மற்றும் கைபேசி எண்ணின் கடைசி 4 இலக்கங்களை உள்ளிடவும்.": "Enter your booking reference and the last 4 digits of your mobile number.",
+    "பதிவு எண் *": "Booking reference *",
+    "கைபேசி எண்ணின் கடைசி 4 இலக்கங்கள் *": "Last 4 digits of mobile *",
+    "முன்பதிவு எண் (விருப்பம்)": "Booking reference (optional)",
     "15 வேலை நாட்களில் பதில் வழங்கப்படும். புகார் எண்ணைச் சேமித்து வைக்கவும்.": "You will get a reply within 15 working days. Save your grievance number.",
     "டாம் ரோடு, தபால் அலுவலகத்திற்கு எதிரில்,": "Dam Road, Opposite Post Office,",
     "கச்சிராயபாளையம், வடக்கனந்தல்,": "Kachirayapalayam, Vadakkanandal,",
@@ -147,6 +164,8 @@
   /* attributes: Tamil (normalised) -> English */
   const ATTRS = {
     "10 இலக்க எண்": "10-digit number",
+    "எ.கா: MPE-1A2B3C4D5E6F": "e.g. MPE-1A2B3C4D5E6F",
+    "4 இலக்கங்கள்": "4 digits",
     "அதிக மாறுபாடு": "High contrast",
     "அலுவலக நேரம்": "Office hours",
     "அலுவலகம் அமைந்துள்ள இடத்தின் வரைபடம்": "Map showing the office location",

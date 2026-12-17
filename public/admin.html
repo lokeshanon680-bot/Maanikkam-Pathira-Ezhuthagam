@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="ta">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<title>நிர்வாக உள்நுழைவு | மாணிக்கம் பத்திர எழுத்தகம்</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Tamil:wght@400;500;600;700&family=Noto+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="admin.css">
+</head>
+<body class="admin-body">
+<a href="#main" class="skip-link" data-ta="முதன்மை உள்ளடக்கத்திற்குச் செல்" data-en="Skip to main content">முதன்மை உள்ளடக்கத்திற்குச் செல்</a>
+
+<header class="admin-header">
+  <div class="wrap admin-header-in">
+    <a class="admin-brand" href="index.html">
+      <img src="assets/logo.webp" alt="மாணிக்கம் பத்திர எழுத்தகம் சின்னம்" data-ta-aria="மாணிக்கம் பத்திர எழுத்தகம் சின்னம்" data-en-aria="Maanikkam Pathira Ezhuthagam logo" width="38" height="38">
+      <span>
+        <b data-ta="மாணிக்கம் பத்திர எழுத்தகம்" data-en="Maanikkam Pathira Ezhuthagam">மாணிக்கம் பத்திர எழுத்தகம்</b>
+        <span data-ta="அலுவலக நிர்வாகம்" data-en="Office administration">அலுவலக நிர்வாகம்</span>
+      </span>
+    </a>
+    <div class="admin-header-actions">
+      <button type="button" id="langBtn" class="tool-btn">English</button>
+      <a class="admin-link-btn" href="index.html" data-ta="← முதன்மை இணையதளம்" data-en="← Main website">← முதன்மை இணையதளம்</a>
+    </div>
+  </div>
+</header>
+
+<main id="main" class="admin-login-wrap">
+  <section class="card admin-login">
+    <h1 data-ta="நிர்வாக உள்நுழைவு" data-en="Admin sign in">நிர்வாக உள்நுழைவு</h1>
+    <p class="lead" data-ta="அலுவலக ஊழியர்கள் மற்றும் உரிமையாளருக்கு மட்டும். பொது பதிவு (sign up) இல்லை." data-en="For office staff and the owner only. There is no public sign up.">அலுவலக ஊழியர்கள் மற்றும் உரிமையாளருக்கு மட்டும். பொது பதிவு (sign up) இல்லை.</p>
+
+    <form class="form" id="loginForm" novalidate>
+      <label for="loginEmail" data-ta="மின்னஞ்சல் *" data-en="Email *">மின்னஞ்சல் *</label>
+      <input type="email" id="loginEmail" name="email" autocomplete="username" required placeholder="name@example.com">
+
+      <label for="loginPassword" data-ta="கடவுச்சொல் *" data-en="Password *">கடவுச்சொல் *</label>
+      <input type="password" id="loginPassword" name="password" autocomplete="current-password" required>
+
+      <p class="form-msg" id="loginMsg" role="alert" aria-live="polite"></p>
+      <button class="btn btn-primary" type="submit" id="loginBtn" data-ta="உள்நுழை" data-en="Sign in">உள்நுழை</button>
+    </form>
+
+    <p class="lock-note" data-ta="🔒 உங்கள் கடவுச்சொல் Supabase மூலம் பாதுகாப்பாகச் சரிபார்க்கப்படும். அமர்வு (session) பாதுகாப்பான குக்கியில் (HttpOnly cookie) மட்டுமே வைக்கப்படும்." data-en="🔒 Your password is checked securely through Supabase. The session is kept only in a secure HttpOnly cookie.">🔒 உங்கள் கடவுச்சொல் Supabase மூலம் பாதுகாப்பாகச் சரிபார்க்கப்படும். அமர்வு (session) பாதுகாப்பான குக்கியில் (HttpOnly cookie) மட்டுமே வைக்கப்படும்.</p>
+    <p class="back"><a href="index.html" data-ta="← முதன்மை இணையதளத்திற்குத் திரும்பு" data-en="← Back to the main website">← முதன்மை இணையதளத்திற்குத் திரும்பு</a></p>
+  </section>
+</main>
+
+<footer class="site-foot">
+  <div class="foot-bottom">
+    <div class="wrap">
+      <span data-ta="© 2026 மாணிக்கம் பத்திர எழுத்தகம். அனைத்து உரிமைகளும் பாதுகாக்கப்பட்டவை." data-en="© 2026 Maanikkam Pathira Ezhuthagam. All rights reserved.">© 2026 மாணிக்கம் பத்திர எழுத்தகம். அனைத்து உரிமைகளும் பாதுகாக்கப்பட்டவை.</span>
+      <span data-ta="தனியார் ஆவண உதவி அலுவலகம் · அரசு இணையதளம் அல்ல" data-en="Private documentation assistance office · Not a government website">தனியார் ஆவண உதவி அலுவலகம் · அரசு இணையதளம் அல்ல</span>
+    </div>
+  </div>
+</footer>
+
+<script src="api.js"></script>
+<script src="admin-common.js"></script>
+<script src="admin.js"></script>
+</body>
+</html>
